@@ -10,7 +10,7 @@ window.TP_SETTINGS = {
      While this is left as "YOUR_WEB3FORMS_ACCESS_KEY", the portal runs
      in DEMO MODE: nothing is sent, and you can download the files it
      would have sent so you can check them.                              */
-  web3formsKey: "YOUR_WEB3FORMS_ACCESS_KEY",
+  web3formsKey: "72448483-ccd9-42a4-b526-bf5ed3a25a49",
 
   /* "free" = Web3Forms FREE plan (demo): form details are emailed, the
               documents are prepared on the device but NOT sent.
