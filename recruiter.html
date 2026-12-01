@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Recruiter Link Builder | Triage Partners</title>
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="hero"><div class="hero-inner">
+  <img class="logo" id="logo" src="https://triage-partners.com/wp-content/uploads/2021/12/TriagePartners_Wht@4x-8.png" alt="Triage Partners">
+  <div class="eyebrow">Recruiting &middot; Onboarding Links</div>
+  <h1>Onboarding Link Builder</h1>
+  <p>Pick the contract type and customer. The candidate gets a secure link that shows only the right MSA and SOW to sign.</p>
+</div></header>
+
+<main class="rc-shell">
+  <div class="card">
+    <div class="step-kicker">1 &middot; Contract type</div>
+    <h2>What kind of contractor?</h2>
+    <div class="choice-row" id="typeRow">
+      <button type="button" class="choice" data-type="1099"><b>1099</b><span>Individual independent contractor</span></button>
+      <button type="button" class="choice" data-type="C2C"><b>C2C</b><span>Company-to-company subcontractor</span></button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="sowCard">
+    <div class="step-kicker">2 &middot; Customer</div>
+    <h2>Which customer / SOW?</h2>
+    <div class="sow-grid" id="sowGrid"></div>
+    <div id="packet" class="hidden">
+      <p class="small muted" style="margin:16px 0 4px">The candidate will receive exactly these two documents to sign:</p>
+      <div class="packet" id="packetDocs"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="whoCard">
+    <div class="step-kicker">3 &middot; Candidate</div>
+    <h2>Who is it for?</h2>
+    <div class="grid">
+      <div class="field c2"><label for="cf">Candidate first name</label><input type="text" id="cf"></div>
+      <div class="field c2"><label for="cl">Candidate last name</label><input type="text" id="cl"></div>
+      <div class="field c2"><label for="ce">Candidate email</label><input type="email" id="ce"></div>
+      <div class="section-title">You</div>
+      <div class="field c3" id="rnWrap"><label for="rn">Recruiter name</label><input type="text" id="rn"></div>
+      <div class="field c3" id="reWrap"><label for="re">Recruiter email</label><input type="email" id="re"></div>
+      <div class="field c6 hidden" id="rselWrap"><label for="rsel">Recruiter</label><select id="rsel"></select></div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Candidate fields are optional. They pre-fill the form and personalize the welcome screen. Your email is included in the submission so the onboarding flow can notify you.</p>
+    <div class="nav" style="justify-content:flex-end"><button class="btn btn-primary" id="gen">Create onboarding link</button></div>
+  </div>
+
+  <div class="card hidden" id="outCard">
+    <div class="step-kicker">4 &middot; Send it</div>
+    <h2>Onboarding link ready</h2>
+    <div class="linkbox"><input type="text" id="link" readonly><button class="btn btn-primary btn-sm" id="copy">Copy</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <a class="btn btn-ghost btn-sm" id="open" target="_blank" rel="noopener">Preview as candidate</a>
+      <a class="btn btn-ghost btn-sm" id="mailto">&#9993; Open email to candidate</a>
+      <button class="btn btn-ghost btn-sm" id="copyText">Copy text-message version</button>
+    </div>
+    <h3 style="margin-top:18px">Email template</h3>
+    <textarea id="emailBody"></textarea>
+    <p class="small muted" id="expiryNote"></p>
+  </div>
+</main>
+<footer class="foot">Links only choose which documents a candidate sees. They contain no candidate personal data beyond what you type above.</footer>
+
+<script src="config/settings.js"></script>
+<script src="config/contracts.js"></script>
+<script src="js/common.js"></script>
+<script src="js/recruiter.js"></script>
+</body>
+</html>

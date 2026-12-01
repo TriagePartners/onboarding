@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Contractor Onboarding | Triage Partners</title>
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="hero"><div class="hero-inner">
+  <div class="hero-top">
+    <img class="logo" id="logo" src="https://triage-partners.com/wp-content/uploads/2021/12/TriagePartners_Wht@4x-8.png" alt="Triage Partners">
+    <span class="secure" title="Encrypted connection">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span class="txt">Secure &amp; encrypted</span>
+    </span>
+  </div>
+  <div class="eyebrow" id="heroEyebrow">Contractor Onboarding</div>
+  <h1 id="portalTitle">Contractor Onboarding</h1>
+  <p id="heroSub">Complete your onboarding packet in about 15 minutes: basic info, license, W-9, insurance, agreements and badge photo.</p>
+</div><div class="progress-wrap"><div class="progress-bar" id="progress"></div></div></header>
+
+<!-- ============ invalid / expired link ============ -->
+<main id="badlink" class="rc-shell hidden">
+  <div class="card" style="text-align:center">
+    <h2 id="badlinkTitle">This link isn't valid</h2>
+    <p class="muted" id="badlinkMsg">Please use the onboarding link your recruiter sent you, or ask them for a new one.</p>
+    <p class="small muted" id="badlinkContact"></p>
+  </div>
+</main>
+
+<div id="app" class="shell hidden">
+  <main>
+    <div id="demoBanner" class="callout warn hidden"><span class="ico">&#9888;</span>
+      <div><b>Demo mode</b> — nothing will be sent. Add the Web3Forms access key in <code>config/settings.js</code> to go live.</div></div>
+
+    <!-- ============ STEP 0: Welcome ============ -->
+    <section class="step" data-step="welcome" data-label="Welcome">
+      <div class="card">
+        <div class="step-kicker">Welcome</div>
+        <h2 id="welcomeName">Let's get you set up</h2>
+        <p>This takes about <b>15 minutes</b> and works on your phone. Your information goes straight to the Triage Partners onboarding team over an encrypted connection.</p>
+        <div style="margin-bottom:18px"><span class="pill dark" id="welcomeType"></span> <span class="pill" id="welcomeCustomer"></span></div>
+        <h3>Have these ready</h3>
+        <div class="checklist-grid">
+          <div class="need"><span class="n-ico">&#128100;</span><div><b>Basic info</b><br><span class="small muted">Contact, address, DOB, last 4 of SSN</span></div></div>
+          <div class="need"><span class="n-ico">&#129706;</span><div><b>Driver's license</b><br><span class="small muted">Photos of front &amp; back</span></div></div>
+          <div class="need"><span class="n-ico">&#128196;</span><div><b>W-9</b><br><span class="small muted">Filled out &amp; signed</span></div></div>
+          <div class="need"><span class="n-ico">&#128737;</span><div><b>Certificate of Insurance</b><br><span class="small muted">From your insurance agent</span></div></div>
+          <div class="need"><span class="n-ico">&#9997;</span><div><b>Sign agreements</b><br><span class="small muted" id="needContracts">MSA &amp; SOW</span></div></div>
+          <div class="need"><span class="n-ico">&#128247;</span><div><b>Badge photo</b><br><span class="small muted">Take one with your phone</span></div></div>
+        </div>
+        <div class="callout info"><span class="ico">&#128274;</span><div>Your information is used only for onboarding, customer credentialing and payment setup. Stay on this page until you've submitted. For your security, nothing is saved if you close it.</div></div>
+        <div class="nav"><span class="small muted" id="recruiterLine"></span><button class="btn btn-primary" data-next>Get started &rarr;</button></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 1: Basic info ============ -->
+    <section class="step hidden" data-step="info" data-label="Basic info">
+      <div class="card">
+        <div class="step-kicker">Step 1</div>
+        <h2>Basic information</h2>
+        <p class="muted">Enter your legal name exactly as it appears on your driver's license.</p>
+        <form id="infoForm" class="grid" novalidate autocomplete="on">
+          <div class="section-title">Name &amp; contact</div>
+          <div class="field c2"><label for="firstName">Legal first name <span class="req">*</span></label><input type="text" id="firstName" autocomplete="given-name" required><div class="err">Required</div></div>
+          <div class="field c2"><label for="middleName">Middle name</label><input type="text" id="middleName" autocomplete="additional-name"></div>
+          <div class="field c2"><label for="lastName">Legal last name <span class="req">*</span></label><input type="text" id="lastName" autocomplete="family-name" required><div class="err">Required</div></div>
+          <div class="field c3"><label for="email">Email <span class="req">*</span></label><input type="email" id="email" autocomplete="email" required><div class="err">Enter a valid email</div></div>
+          <div class="field c3"><label for="phone">Mobile phone <span class="req">*</span></label><input type="tel" id="phone" autocomplete="tel" placeholder="(555) 555-5555" required><div class="err">Enter a 10-digit phone number</div></div>
+          <div class="field c3"><label for="phoneMake">Phone type <span class="req">*</span></label><select id="phoneMake" required></select><div class="err">Required</div><div class="hint">Some customer apps only run on certain phones.</div></div>
+          <div class="field c3"><label for="carrier">Wireless carrier <span class="req">*</span></label><select id="carrier" required></select><div class="err">Required</div></div>
+          <div class="field c3 hidden" id="carrierOtherWrap"><label for="carrierOther">Carrier name <span class="req">*</span></label><input type="text" id="carrierOther"><div class="err">Required</div></div>
+
+          <div class="section-title">Identity</div>
+          <div class="field c2"><label for="dob">Date of birth <span class="req">*</span></label><input type="date" id="dob" required><div class="err" id="dobErr">Required</div></div>
+          <div class="field c2"><label for="ssn4">Last 4 of SSN <span class="req">*</span></label>
+            <div class="input-group"><input type="password" id="ssn4" inputmode="numeric" maxlength="4" autocomplete="off" required><button type="button" id="ssnToggle">Show</button></div>
+            <div class="err">Enter 4 digits</div><div class="hint">Used for background checks &amp; customer credentials.</div></div>
+          <div class="field c2"><label for="citizenship">Country of citizenship <span class="req">*</span></label><select id="citizenship" required></select><div class="err">Required</div></div>
+
+          <div class="section-title">Home address</div>
+          <div class="field c4"><label for="street">Street address <span class="req">*</span></label><input type="text" id="street" autocomplete="address-line1" required><div class="err">Required</div></div>
+          <div class="field c2"><label for="unit">Apt / Unit</label><input type="text" id="unit" autocomplete="address-line2"></div>
+          <div class="field c3"><label for="city">City <span class="req">*</span></label><input type="text" id="city" autocomplete="address-level2" required><div class="err">Required</div></div>
+          <div class="field c2"><label for="state">State <span class="req">*</span></label><select id="state" autocomplete="address-level1" required></select><div class="err">Required</div></div>
+          <div class="field c1"><label for="zip">ZIP <span class="req">*</span></label><input type="text" id="zip" inputmode="numeric" maxlength="10" autocomplete="postal-code" required><div class="err">5-digit ZIP</div></div>
+
+          <div class="section-title" id="bizTitle">Business</div>
+          <div class="field c4"><label for="llc" id="llcLabel">LLC / business name</label><input type="text" id="llc" autocomplete="organization"><div class="err">Required for company-to-company contracts</div>
+            <div class="hint" id="llcHint">Only if you work under an LLC. It must match your W-9, your COI and your contract <b>exactly</b>.</div></div>
+          <div class="field c2"><label for="title">Your title <span class="req">*</span></label><input type="text" id="title" required><div class="err">Required</div><div class="hint">Printed under your signature</div></div>
+        </form>
+        <div class="callout info" id="contractNamePreview" style="margin-top:16px"></div>
+        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 2: Driver's license ============ -->
+    <section class="step hidden" data-step="license" data-label="Driver's license">
+      <div class="card">
+        <div class="step-kicker">Step 2</div>
+        <h2>Driver's license</h2>
+        <p class="muted">Take a clear photo of the <b>front and back</b> of your current driver's license.</p>
+        <div class="uploads">
+          <div class="drop" data-slot="dlFront" data-kind="image" data-capture="environment">
+            <div class="dl-frame">FRONT</div>
+            <div class="d-title">Front of license</div>
+            <div class="d-sub">JPG, PNG or HEIC photo</div>
+          </div>
+          <div class="drop" data-slot="dlBack" data-kind="image" data-capture="environment">
+            <div class="dl-frame">BACK</div>
+            <div class="d-title">Back of license</div>
+            <div class="d-sub">JPG, PNG or HEIC photo</div>
+          </div>
+        </div>
+        <h3 style="margin-top:20px">Tips for a good photo</h3>
+        <ul class="tips" id="dlTips"></ul>
+        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 3: W-9 ============ -->
+    <section class="step hidden" data-step="w9" data-label="W-9">
+      <div class="card">
+        <div class="step-kicker">Step 3</div>
+        <h2>W-9 tax form</h2>
+        <p class="muted">We need a completed and signed IRS Form W-9 to pay you and send your 1099.</p>
+        <div class="example" style="grid-template-columns:1fr 1fr">
+          <div>
+            <h3>1. Download &amp; fill it out</h3>
+            <p class="small">Use the official IRS form. You can type into it on a computer or phone, then sign and save.</p>
+            <a class="btn btn-ghost btn-sm" href="https://www.irs.gov/pub/irs-pdf/fw9.pdf" target="_blank" rel="noopener">&#11015; Download IRS Form W-9</a>
+            <h3 style="margin-top:18px">2. Double-check these lines</h3>
+            <ul class="tips small">
+              <li><b>Line 1 — Name:</b> <span id="w9Line1"></span></li>
+              <li><b>Line 2 — Business name:</b> <span id="w9Line2"></span></li>
+              <li><b>Line 3a:</b> check the box that matches your tax setup (individual/sole proprietor, single-member LLC, etc.)</li>
+              <li><b>Part I:</b> your SSN <i>or</i> EIN — whichever goes with the Line 1 name</li>
+              <li><b>Part II:</b> signed and dated</li>
+              <li>Address matches what you entered in Step 1</li>
+            </ul>
+          </div>
+          <div>
+            <h3>3. Upload it</h3>
+            <div class="drop" data-slot="w9" data-kind="doc">
+              <div class="d-title">Completed W-9</div>
+              <div class="d-sub">PDF, or a clear photo of every page</div>
+            </div>
+            <div class="callout info small"><span class="ico">&#128274;</span><div>Your W-9 contains your full SSN or EIN. It's sent encrypted and stored with restricted access.</div></div>
+          </div>
+        </div>
+        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 4: COI ============ -->
+    <section class="step hidden" data-step="coi" data-label="Insurance (COI)">
+      <div class="card">
+        <div class="step-kicker">Step 4</div>
+        <h2>Certificate of Insurance (COI)</h2>
+        <p class="muted" id="coiIntro"></p>
+        <div class="callout info small"><span class="ico">&#128161;</span><div><b>Easiest way:</b> send your insurance agent this page's example and the checklist. Agents issue COIs every day — they'll know exactly what to do. <a id="coiPdfLink" href="#" target="_blank" rel="noopener">Download example (PDF)</a></div></div>
+        <div class="example">
+          <div>
+            <div class="example-img" id="coiExample"><img id="coiImg" alt="Example COI with required items highlighted"><span class="zoom-hint">&#128269; Tap to zoom</span></div>
+          </div>
+          <div>
+            <h3>Check your COI against this list</h3>
+            <p class="small muted">Tick each item as you confirm it on your certificate.</p>
+            <ul class="reqlist" id="coiChecklist"></ul>
+          </div>
+        </div>
+        <div class="uploads" style="margin-top:18px">
+          <div class="drop" data-slot="coi" data-kind="doc">
+            <div class="d-title">Your COI</div>
+            <div class="d-sub">PDF or clear photo</div>
+          </div>
+          <div class="drop hidden" data-slot="autoDec" data-kind="doc" data-optional="1" id="autoDecDrop">
+            <div class="d-title">Auto declarations page <span class="muted small">(if needed)</span></div>
+            <div class="d-sub">Only if auto limits aren't on your COI</div>
+          </div>
+        </div>
+        <label class="check hidden" id="coiLaterWrap"><input type="checkbox" id="coiLater"><span>I don't have my COI yet. My insurance agent will email it to <b id="coiLaterEmail"></b>. I understand I can't start work until it's received.</span></label>
+        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 5: Contracts ============ -->
+    <section class="step hidden" data-step="contracts" data-label="Sign agreements">
+      <div class="card">
+        <div class="step-kicker">Step 5</div>
+        <h2>Review &amp; sign your agreements</h2>
+        <p class="muted">Read each document all the way through, then sign. You'll be able to download signed copies when you finish.</p>
+
+        <label class="check" id="esignWrap"><input type="checkbox" id="esignConsent">
+          <span><b>I agree to sign electronically.</b> My electronic signature will be legally binding, the same as a handwritten signature. I can download copies of the signed documents and may request paper copies from <span class="supportEmail"></span>.</span></label>
+
+        <div id="contractArea" class="hidden">
+          <div class="sig-box" id="adoptBox">
+            <h3 style="margin:0 0 4px">Create your signature</h3>
+            <p class="small muted" style="margin:0 0 10px">Signing as <b id="sigAsName"></b><span id="sigAsTitle"></span><span id="sigAsCo"></span></p>
+            <div class="sig-modes"><button type="button" data-mode="draw" class="on">&#9997; Draw</button><button type="button" data-mode="type">Aa Type</button></div>
+            <canvas id="sigPad" class="sig-pad"></canvas>
+            <div id="sigTyped" class="sig-typed hidden"></div>
+            <div class="sig-line"><span id="sigHint">Use your finger or mouse to sign above</span><button type="button" class="btn-link" id="sigClear">Clear</button></div>
+          </div>
+
+          <div class="doc-tabs" id="docTabs" style="margin-top:18px"></div>
+          <div class="viewer-bar">
+            <b id="docTitle" class="grow"></b>
+            <span id="docPages" class="muted"></span>
+            <div class="readbar" title="How much you've read"><i id="readFill"></i></div>
+            <button class="btn btn-ghost btn-sm" id="jumpEnd" type="button">Jump to signature page &darr;</button>
+            <a class="btn btn-ghost btn-sm" id="docDownload" target="_blank" rel="noopener">&#11015; PDF</a>
+          </div>
+          <div class="viewer" id="viewer"><div class="loading">Loading document&hellip;</div></div>
+
+          <div id="signPanel" style="margin-top:12px">
+            <label class="check" id="readWrap"><input type="checkbox" id="readAck" disabled><span id="readAckText">Scroll to the end of the document to continue</span></label>
+            <button class="btn btn-primary" id="signBtn" type="button" disabled>&#9997; Sign this document</button>
+          </div>
+          <div id="signedStamp" class="signed-stamp hidden"></div>
+        </div>
+        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 6: Badge photo ============ -->
+    <section class="step hidden" data-step="photo" data-label="Badge photo">
+      <div class="card">
+        <div class="step-kicker">Step 6</div>
+        <h2>Badge photo</h2>
+        <p class="muted">This photo goes on your customer ID badge. Customers see it when you arrive at their home, so make it a good one.</p>
+        <div class="photo-ex" id="photoExamples"></div>
+        <div class="rules" id="photoRules"></div>
+
+        <div id="photoPick" class="drop" style="min-height:150px">
+          <div class="d-title">Add your badge photo</div>
+          <div class="d-sub">Have someone take it for you if you can, about 3–4 feet away, at eye level.</div>
+          <div class="d-btns">
+            <button type="button" class="btn btn-primary btn-sm" id="photoTake">&#128247; Take photo</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="photoUpload">Upload from gallery</button>
+          </div>
+          <input type="file" id="photoInputCam" accept="image/*" capture="user" class="hidden">
+          <input type="file" id="photoInputGal" accept="image/*" class="hidden">
+        </div>
+
+        <div id="photoEdit" class="hidden">
+          <div class="cropper-wrap">
+            <div>
+              <div class="cropper" id="cropper">
+                <img id="cropImg" alt="">
+                <svg class="guide" viewBox="0 0 270 360" preserveAspectRatio="none">
+                  <defs><mask id="m"><rect width="270" height="360" fill="#fff"/><ellipse cx="135" cy="150" rx="78" ry="100" fill="#000"/></mask></defs>
+                  <rect width="270" height="360" fill="rgba(0,0,0,.35)" mask="url(#m)"/>
+                  <ellipse cx="135" cy="150" rx="78" ry="100" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>
+                  <line x1="0" y1="300" x2="270" y2="300" stroke="rgba(255,255,255,.6)" stroke-dasharray="4 4"/>
+                  <text x="135" y="318" fill="#fff" font-size="11" text-anchor="middle" font-family="Segoe UI,Arial">shoulders about here</text>
+                </svg>
+              </div>
+              <div class="zoomrow"><span class="small">&minus;</span><input type="range" id="zoom" min="1" max="4" step="0.01" value="1"><span class="small">+</span></div>
+              <p class="small muted" style="text-align:center;margin-top:6px">Drag to move &middot; slide to zoom. Fit your face in the oval.</p>
+            </div>
+            <div>
+              <h3>Automatic photo check</h3>
+              <ul class="qc" id="photoQc"></ul>
+              <h3 style="margin-top:14px">Confirm</h3>
+              <label class="check"><input type="checkbox" class="photoAtt"><span>This photo was taken <b id="thisYear"></b> and has <b>never</b> been used for a badge.</span></label>
+              <label class="check"><input type="checkbox" class="photoAtt"><span>I'm facing the camera, shoulders up, with no hat or sunglasses.</span></label>
+              <button type="button" class="btn btn-ghost btn-sm" id="photoRetake">Use a different photo</button>
+            </div>
+          </div>
+        </div>
+        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 7: Review ============ -->
+    <section class="step hidden" data-step="review" data-label="Review &amp; submit">
+      <div class="card">
+        <div class="step-kicker">Last step</div>
+        <h2>Review &amp; submit</h2>
+        <p class="muted">Check everything below. Tap <b>Edit</b> to fix anything.</p>
+        <div id="planNote" class="plan-note hidden" style="margin-bottom:14px"></div>
+        <div id="reviewBody"></div>
+        <div class="small muted" style="margin-top:6px">Upload size <span id="sizeText"></span></div>
+        <div class="meter" id="sizeMeter"><i></i></div>
+        <label class="check"><input type="checkbox" id="finalAtt"><span>I certify that the information and documents I'm submitting are true, accurate and my own.</span></label>
+        <div id="submitErr" class="callout err hidden"></div>
+        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" id="submitBtn" disabled>Submit onboarding packet</button></div>
+      </div>
+    </section>
+
+    <!-- ============ DONE ============ -->
+    <section class="step hidden" data-step="done" data-label="Done" data-nostep="1">
+      <div class="card" style="text-align:center">
+        <div class="done-ico"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>
+        <h1>You're all set!</h1>
+        <p class="muted" id="doneMsg">Your onboarding packet was sent to the Triage Partners onboarding team. Your recruiter will reach out with next steps (background check, credentials and start date).</p>
+        <p>Your reference number<br><span class="refcode" id="refCode"></span></p>
+        <p class="small muted">Save this number in case you need to contact us.</p>
+        <div style="max-width:440px;margin:18px auto 0;text-align:left">
+          <h3>Keep a copy of your signed agreements</h3>
+          <div id="doneDownloads"></div>
+        </div>
+        <div id="freeNote" class="plan-note hidden" style="max-width:560px;margin:22px auto 0;text-align:left"></div>
+        <div id="demoFiles" class="hidden" style="max-width:560px;margin:22px auto 0;text-align:left">
+          <div class="callout warn"><span class="ico">&#9888;</span><div><b>Demo mode:</b> nothing was sent. These are the exact files that would be emailed to the onboarding inbox:</div></div>
+          <ul class="filelist" id="demoFileList"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+  <aside class="side">
+    <nav class="stepper" aria-label="Onboarding steps"><ol id="stepper"></ol></nav>
+    <div class="help"><h3>Need help?</h3><div id="helpBody" class="muted"></div></div>
+  </aside>
+</div>
+
+<div id="overlay" class="overlay hidden"><div class="box"><div class="spinner"></div><b id="overlayMsg">Working&hellip;</b><div class="small muted" id="overlaySub" style="margin-top:6px">Please keep this page open.</div></div></div>
+<footer class="foot" id="foot"></footer>
+
+<script src="config/settings.js"></script>
+<script src="config/contracts.js"></script>
+<script src="config/requirements.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="js/common.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

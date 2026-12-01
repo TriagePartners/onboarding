@@ -1,0 +1,134 @@
+{
+  "schema": "tp-onboarding-v1",
+  "referenceId": "TP-261201-X2DP",
+  "submittedAt": "2026-12-01T17:01:04.590Z",
+  "timezone": "UTC",
+  "workerType": "1099",
+  "customer": "Frontier",
+  "sowId": "frontier-1099",
+  "msa": {
+    "number": "M-102.2",
+    "file": "contracts/M102.2_Triage_1099_MSA.pdf",
+    "sha256": "62140fcad320e9dea19d3ad0b94266b035753a0753ebf7882d8ef3e5593e1d51",
+    "signedAt": "2026-12-01T17:00:58.337Z",
+    "pagesViewed": 20
+  },
+  "sow": {
+    "number": "S-202.1",
+    "sowNo": "IR-12",
+    "label": "Frontier — Installation & Repair",
+    "file": "contracts/S202.1_Frontier_1099_SOW.pdf",
+    "sha256": "8c03121dfecf6ff9a70e095c938186daff2cb84d8f2c080b00bf2e1215f107e2",
+    "signedAt": "2026-12-01T17:01:01.453Z",
+    "pagesViewed": 36
+  },
+  "recruiter": {
+    "name": "Rita Recruiter",
+    "email": "rita@triage-partners.com"
+  },
+  "inviteCreated": "2026-12-01",
+  "candidate": {
+    "firstName": "John",
+    "middleName": "",
+    "lastName": "Testman",
+    "fullName": "John Testman",
+    "email": "john@example.com",
+    "phone": "(813) 555-1234",
+    "phoneType": "iPhone",
+    "carrier": "Verizon",
+    "dateOfBirth": "(in attachment)",
+    "ssnLast4": "(in attachment)",
+    "citizenship": "United States",
+    "address": {
+      "street": "100 Main St",
+      "unit": "",
+      "city": "Tampa",
+      "state": "FL",
+      "zip": "33609"
+    },
+    "businessName": "",
+    "title": "Independent Contractor",
+    "contractName": "John Testman"
+  },
+  "coi": {
+    "status": "Attached",
+    "autoDecPageAttached": false,
+    "checklistConfirmedByCandidate": [
+      {
+        "item": "Insured name & address match your W-9 and contract (your LLC name if you have one)",
+        "checked": false
+      },
+      {
+        "item": "General Liability: $1,000,000 each occurrence / $2,000,000 general aggregate",
+        "checked": false
+      },
+      {
+        "item": "Auto Liability: $100,000 / $300,000 bodily injury and $50,000 property damage (on the COI or your auto declarations page)",
+        "checked": false
+      },
+      {
+        "item": "Workers' Comp / Employer's Liability: $1,000,000 each accident / disease-each employee / disease-policy limit",
+        "checked": false
+      },
+      {
+        "item": "Certificate Holder: Triage Partners, LLC, 205 S. Hoover Blvd., Suite 401, Tampa, FL 33609",
+        "checked": false
+      },
+      {
+        "item": "Policies are current (not expired)",
+        "checked": false
+      }
+    ]
+  },
+  "badgePhoto": {
+    "exifDate": "2026:11:28 10:15:00",
+    "autoChecks": [
+      "OK: Photo taken 2026-11-28",
+      "OK: Image quality is good",
+      "OK: Background looks solid and light"
+    ],
+    "attestedCurrentAndUnused": true
+  },
+  "signature": {
+    "method": "type"
+  },
+  "files": [
+    {
+      "field": "dl_front",
+      "name": "Testman_John_TP-261201-X2DP_DL_Front.jpg",
+      "bytes": 21274
+    },
+    {
+      "field": "dl_back",
+      "name": "Testman_John_TP-261201-X2DP_DL_Back.jpg",
+      "bytes": 21241
+    },
+    {
+      "field": "w9",
+      "name": "Testman_John_TP-261201-X2DP_W9.pdf",
+      "bytes": 16971
+    },
+    {
+      "field": "coi",
+      "name": "Testman_John_TP-261201-X2DP_COI.pdf",
+      "bytes": 7451
+    },
+    {
+      "field": "signed_msa",
+      "name": "Testman_John_TP-261201-X2DP_MSA_M-102.2_Signed.pdf",
+      "bytes": 140147
+    },
+    {
+      "field": "signed_sow",
+      "name": "Testman_John_TP-261201-X2DP_SOW_S-202.1_Signed.pdf",
+      "bytes": 247380
+    },
+    {
+      "field": "badge_photo",
+      "name": "Testman_John_TP-261201-X2DP_Badge_Photo.jpg",
+      "bytes": 18592
+    }
+  ],
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
+  "plan": "pro"
+}
