@@ -12,7 +12,7 @@
   const esc = TP.esc;
   const THIS_YEAR = new Date().getFullYear();
 
-  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
 
   /* ------------------------------------------------------------------
      State
@@ -65,7 +65,7 @@
     const mode = TP.mode();
     if (mode !== "pro") $("#demoBanner").classList.remove("hidden");
     if (mode === "free") $("#demoBanner").innerHTML = '<span class="ico">&#9432;</span><div><b>Demo version.</b> Your form details are sent to the onboarding team. Documents are prepared on this device but not uploaded in the demo.</div>';
-    if (mode === "preview") $("#demoBanner").innerHTML = '<span class="ico">&#9888;</span><div><b>Preview mode</b> &mdash; this page isn\'t connected yet, so nothing will be sent. Add the Web3Forms key in <code>config/settings.js</code>.</div>';
+    if (mode === "preview") $("#demoBanner").innerHTML = '<span class="ico">&#9888;</span><div><b>Preview mode</b> &mdash; this page isn\'t connected yet, so nothing will be sent. Add the Web3Forms key in <code>settings.js</code>.</div>';
     $("#heroEyebrow").textContent = `Contractor Onboarding · ${st.type} · ${st.sow.customer}`;
     $("#helpBody").innerHTML = (inv.r ? `Your recruiter: <b style="color:#111">${esc(inv.r)}</b>${inv.re ? `<br><a href="mailto:${esc(inv.re)}">${esc(inv.re)}</a>` : ""}<br><br>` : "") +
       `Onboarding team:<br><a href="mailto:${esc(S.supportEmail)}">${esc(S.supportEmail)}</a>${S.supportPhone ? "<br>" + esc(S.supportPhone) : ""}`;
@@ -1011,7 +1011,7 @@
       fd.append("Automation data", "TPDATA:" + TP.b64(JSON.stringify(safe)) + ":TPEND");
       if (mode !== "pro") { /* free plan: no attachments */ }
       else if (S.attachmentMode === "zip") {
-        await loadScript("vendor/jszip.min.js");
+        await loadScript("jszip.min.js");
         const zip = new JSZip(); pk.files.forEach(f => zip.file(f.name, f.blob));
         const zb = await zip.generateAsync({ type: "blob", compression: "STORE" });
         fd.append("packet", zb, `${TP.slug(i.lastName)}_${TP.slug(i.firstName)}_${st.refId}_Onboarding_Packet.zip`);

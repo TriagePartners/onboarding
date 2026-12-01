@@ -8,8 +8,8 @@ window.TP_REQUIREMENTS = {
   /* ---------------- Certificate of Insurance ---------------- */
   coi: {
     "1099": {
-      example:    "assets/examples/coi-1099.jpg",
-      examplePdf: "assets/examples/COI-Example-1099.pdf",
+      example:    "coi-1099.jpg",
+      examplePdf: "COI-Example-1099.pdf",
       intro: "As an individual 1099 contractor you need three policies. Your COI only needs to show General Liability and Workers' Comp. If your auto limits aren't on the COI, upload your auto declarations page too.",
       checklist: [
         "<b>Insured</b> name &amp; address match your W-9 and contract (your LLC name if you have one)",
@@ -22,8 +22,8 @@ window.TP_REQUIREMENTS = {
       autoDecPage: true      // shows the optional "Auto declarations page" upload
     },
     "C2C": {
-      example:    "assets/examples/coi-c2c.jpg",
-      examplePdf: "assets/examples/COI-Example-C2C.pdf",
+      example:    "coi-c2c.jpg",
+      examplePdf: "COI-Example-C2C.pdf",
       intro: "Subcontractor companies need all five policies below, with Triage Partners, LLC and its Affiliates named as Additional Insured on the GL, Auto and Umbrella/Excess policies.",
       checklist: [
         "<b>Insured</b> is your company's legal name &amp; address, matching your MSA and W-9",

@@ -34,7 +34,7 @@ You already host `MDU-QC` under the **triagepartners** GitHub account, so this w
    - Visibility: **Public** (the same as MDU-QC; free Pages needs a public repo)
    - Click **Create repository**.
 3. On the new repo page, click **uploading an existing file**.
-4. Open the unzipped `triage-onboarding-portal` folder, select **everything inside it**, and drag it into the browser. Include the `.nojekyll` file; turn on hidden files to see it (Windows: View → Show → Hidden items; Mac: Cmd+Shift+.).
+4. Open the unzipped `triage-onboarding-portal` folder, select **all the files**, and drag them onto the GitHub page (or use "choose your files"). Everything sits at the top level of the repo; there are no folders.
 5. Click **Commit changes**.
 6. Go to **Settings → Pages**.
    - Source: **Deploy from a branch**
@@ -56,7 +56,7 @@ You already host `MDU-QC` under the **triagepartners** GitHub account, so this w
    - **For the demo:** your own email is fine.
    - **For real use:** a shared mailbox such as `onboarding@triage-partners.com` (see Part E).
 3. Open the email from Web3Forms and copy the **Access Key** (looks like `a1b2c3d4-...`).
-4. In GitHub, open `config/settings.js` → click the **pencil** (Edit) → find:
+4. In GitHub, open `settings.js` → click the **pencil** (Edit) → find:
    ```js
    web3formsKey: "YOUR_WEB3FORMS_ACCESS_KEY",
    ```
@@ -122,7 +122,7 @@ base64ToString(substring(outputs('Body'), outputs('Start'), sub(indexOf(outputs(
 
 ### 4. Parse JSON → rename **Record**
 - Content: `outputs('Record_Text')`
-- Schema: click **Use sample payload to generate schema** → paste everything from `docs/sample-submission.json` (in the repo) → **Done**.
+- Schema: click **Use sample payload to generate schema** → paste everything from `sample-submission.json` (in the repo) → **Done**.
 
 ### 5. SharePoint → Create item
 Site: your site · List: **Onboarding Tracker**. Fill each field with these expressions:
@@ -165,7 +165,7 @@ If you used your own email for the demo, create a new Web3Forms key for the shar
 Log in at web3forms.com → upgrade the key to **Pro**.
 
 ### E3. Turn on documents
-In `config/settings.js` change `plan: "free",` to `plan: "pro",` → Commit.
+In `settings.js` change `plan: "free",` to `plan: "pro",` → Commit.
 Submit a test. The email now has 9 attachments: `…_submission.json`, `DL_Front`, `DL_Back`, `W9`, `COI`, (`Auto_Dec_Page`), `MSA_…_Signed`, `SOW_…_Signed`, `Badge_Photo`.
 > If only one attachment arrives, or you get download links instead, set `attachmentMode: "zip"` in `settings.js` and see "ZIP variant" below.
 
@@ -204,12 +204,12 @@ SharePoint site → **New → Document library** → name it `ContractorOnboardi
 
 **Updating a contract:**
 1. In Word: **File → Save As → PDF**.
-2. GitHub → `contracts` folder → **Add file → Upload files** → Commit.
-3. Edit `config/contracts.js` → change that document's `file` and `number` → Commit.
+2. GitHub repo → **Add file → Upload files** → drop in the PDF → Commit.
+3. Edit `contracts.js` → change that document's `file` and `number` → Commit.
    Links already sent pick up the new version. Keep the words **"SUBCONTRACTOR Signature"** on the signature page; that's where the signature is placed.
 - New customer: copy a SOW line in `contracts.js` and give it a new `id`. Retire one: `active: false`.
 - SOW that needs a different MSA (e.g. SWC-1 → M104): add the MSA under `msa`, then `msa: "<key>"` on the SOW line.
 
 **Other files you can edit in GitHub:**
-- `config/requirements.js`: COI checklists, photo rules, license tips, phone/carrier lists.
-- `config/settings.js`: support email, link expiry (30 days), allow COI later, logo.
+- `requirements.js`: COI checklists, photo rules, license tips, phone/carrier lists.
+- `settings.js`: support email, link expiry (30 days), allow COI later, logo.

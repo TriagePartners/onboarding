@@ -4,7 +4,7 @@
 
    HOW TO UPDATE A CONTRACT
    1. In Word, open the new version and choose File > Save As > PDF.
-   2. Upload the PDF into the /contracts folder of the GitHub repo.
+   2. Upload the PDF to the GitHub repo (Add file > Upload files).
    3. Change the "file" (and "number") below to match the new PDF.
    4. Commit. The site updates in ~1 minute. Links recruiters already
       sent will pick up the new version automatically.
@@ -28,18 +28,18 @@ window.TP_CONTRACTS = {
     "1099": {
       title:  "Subcontractor Management Services Agreement (1099)",
       number: "M-102.2",
-      file:   "contracts/M102.2_Triage_1099_MSA.pdf"
+      file:   "M102.2_Triage_1099_MSA.pdf"
     },
     "C2C": {
       title:  "Subcontractor Management Services Agreement (C2C)",
       number: "M-103.2",
-      file:   "contracts/M103.2_Triage_C2C_MSA.pdf"
+      file:   "M103.2_Triage_C2C_MSA.pdf"
     }
     /* Example of an extra MSA version that a specific SOW can point to:
     ,"C2C-M104": {
       title:  "Subcontractor Management Services Agreement (C2C)",
       number: "M104",
-      file:   "contracts/M104_Triage_C2C_MSA.pdf"
+      file:   "M104_Triage_C2C_MSA.pdf"
     }
     */
   },
@@ -49,31 +49,31 @@ window.TP_CONTRACTS = {
   sow: [
     /* ---------- 1099 ---------- */
     { id: "frontier-1099",    type: "1099", customer: "Frontier",    label: "Frontier — Installation & Repair",
-      number: "S-202.1", sowNo: "IR-12",   file: "contracts/S202.1_Frontier_1099_SOW.pdf",    active: true },
+      number: "S-202.1", sowNo: "IR-12",   file: "S202.1_Frontier_1099_SOW.pdf",    active: true },
     { id: "breezeline-1099",  type: "1099", customer: "Breezeline",  label: "Breezeline — Installation & Repair",
-      number: "S-202.2", sowNo: "IR-14",   file: "contracts/S202.2_Breezeline_1099_SOW.pdf",  active: true },
+      number: "S-202.2", sowNo: "IR-14",   file: "S202.2_Breezeline_1099_SOW.pdf",  active: true },
     { id: "lumos-1099",       type: "1099", customer: "Lumos",       label: "Lumos — Installation & Repair",
-      number: "S-202.3", sowNo: "IR-15",   file: "contracts/S202.3_Lumos_1099_SOW.pdf",       active: true },
+      number: "S-202.3", sowNo: "IR-15",   file: "S202.3_Lumos_1099_SOW.pdf",       active: true },
     { id: "tds-1099",         type: "1099", customer: "TDS",         label: "TDS — Installation & Repair",
-      number: "S-202.4", sowNo: "IR-17",   file: "contracts/S202.4_TDS_1099_SOW.pdf",         active: true },
+      number: "S-202.4", sowNo: "IR-17",   file: "S202.4_TDS_1099_SOW.pdf",         active: true },
     { id: "brightspeed-1099", type: "1099", customer: "Brightspeed", label: "Brightspeed — Installation & Repair",
-      number: "S-202.5", sowNo: "IR-19",   file: "contracts/S202.5_Brightspeed_1099_SOW.pdf", active: true },
+      number: "S-202.5", sowNo: "IR-19",   file: "S202.5_Brightspeed_1099_SOW.pdf", active: true },
 
     /* ---------- C2C ---------- */
     { id: "frontier-c2c",       type: "C2C", customer: "Frontier",     label: "Frontier — Installation & Repair",
-      number: "S203.1", sowNo: "C2CIR-11", file: "contracts/S203.1_Frontier_C2C_SOW.pdf",       active: true },
+      number: "S203.1", sowNo: "C2CIR-11", file: "S203.1_Frontier_C2C_SOW.pdf",       active: true },
     { id: "breezeline-c2c",     type: "C2C", customer: "Breezeline",   label: "Breezeline — Installation & Repair",
-      number: "S203.2", sowNo: "IR-13",    file: "contracts/S203.2_Breezeline_C2C_SOW.pdf",     active: true },
+      number: "S203.2", sowNo: "IR-13",    file: "S203.2_Breezeline_C2C_SOW.pdf",     active: true },
     { id: "lumos-c2c",          type: "C2C", customer: "Lumos",        label: "Lumos — Installation & Repair",
-      number: "S203.3", sowNo: "IR-16",    file: "contracts/S203.3_Lumos_C2C_SOW.pdf",          active: true },
+      number: "S203.3", sowNo: "IR-16",    file: "S203.3_Lumos_C2C_SOW.pdf",          active: true },
     { id: "tds-c2c",            type: "C2C", customer: "TDS",          label: "TDS — Installation & Repair",
-      number: "S203.4", sowNo: "IR-18",    file: "contracts/S203.4_TDS_C2C_SOW.pdf",            active: true },
+      number: "S203.4", sowNo: "IR-18",    file: "S203.4_TDS_C2C_SOW.pdf",            active: true },
     { id: "brightspeed-c2c",    type: "C2C", customer: "Brightspeed",  label: "Brightspeed — Installation & Repair",
-      number: "S203.5", sowNo: "IR-20",    file: "contracts/S203.5_Brightspeed_C2C_SOW.pdf",    active: true },
+      number: "S203.5", sowNo: "IR-20",    file: "S203.5_Brightspeed_C2C_SOW.pdf",    active: true },
     { id: "frontier-mdu-c2c",   type: "C2C", customer: "Frontier MDU", label: "Frontier — MDU",
-      number: "S203.6", sowNo: "MDU-1",    file: "contracts/S203.6_Frontier_MDU_C2C_SOW.pdf",   active: true },
+      number: "S203.6", sowNo: "MDU-1",    file: "S203.6_Frontier_MDU_C2C_SOW.pdf",   active: true },
     { id: "frontier-drops-c2c", type: "C2C", customer: "Frontier Drops (SWC)", label: "Frontier — Buried Drops (SWC-1)",
-      number: "S203.9", sowNo: "SWC-1",    file: "contracts/S203.9_Frontier_Drops_C2C_SOW_SWC-1.pdf", active: true
+      number: "S203.9", sowNo: "SWC-1",    file: "S203.9_Frontier_Drops_C2C_SOW_SWC-1.pdf", active: true
       /* NOTE: this SOW's cover page says Agreement No. M104. Once the M104 MSA PDF is uploaded,
          add the "C2C-M104" MSA above and put  msa: "C2C-M104"  on this line. */ }
   ]

@@ -22,7 +22,7 @@
     type = t; sowId = null;
     $$("#typeRow .choice").forEach(b => b.classList.toggle("on", b.dataset.type === t));
     const sows = TP.activeSows(t);
-    $("#sowGrid").innerHTML = sows.map(s => `<button type="button" class="sow-opt" data-id="${s.id}"><b>${esc(s.label)}</b><span>SOW ${esc(s.number)}${s.sowNo ? " &middot; " + esc(s.sowNo) : ""}</span></button>`).join("") || '<p class="muted">No active SOWs for this type. Add one in config/contracts.js.</p>';
+    $("#sowGrid").innerHTML = sows.map(s => `<button type="button" class="sow-opt" data-id="${s.id}"><b>${esc(s.label)}</b><span>SOW ${esc(s.number)}${s.sowNo ? " &middot; " + esc(s.sowNo) : ""}</span></button>`).join("") || '<p class="muted">No active SOWs for this type. Add one in contracts.js.</p>';
     $$("#sowGrid .sow-opt").forEach(b => b.addEventListener("click", () => pickSow(b.dataset.id)));
     $("#sowCard").classList.remove("hidden"); $("#packet").classList.add("hidden");
     $("#whoCard").classList.add("hidden"); $("#outCard").classList.add("hidden");
