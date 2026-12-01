@@ -574,22 +574,54 @@
         pages[p].drawText(winAnsi(val), { x: box.x + 7, y: box.y + 1, size: 10.5, font: bold, color: ink });
       });
     }
-    // 2) First "SUBCONTRACTOR Signature" block
-    outer: for (let p = 0; p < items.length; p++) {
-      const its = items[p];
+    // 2) EVERY "SUBCONTRACTOR Signature" block: signature + printed name/title + date
+    const skipWords = (window.TP_CONTRACTS && window.TP_CONTRACTS.skipSignatureOnPagesContaining) || [];
+    const placed = [];
+    for (let p = 0; p < items.length; p++) {
+      const its = items[p], pageText = its.map(t => t.s).join(" ");
+      if (skipWords.some(w => w && pageText.toUpperCase().includes(String(w).toUpperCase()))) continue;
       for (let k = 0; k < its.length; k++) {
         const a = its[k], joined = (a.s + " " + (its[k + 1]?.s || "")).replace(/\s+/g, " ");
         if (!/SUBCONTRACTOR/.test(a.s) || !/SUBCONTRACTOR\s*Signature/i.test(joined)) continue;
         const pg = pages[p], sx = a.x, sy = a.y;
         const maxW = 190, sh = 34, sw = Math.min(maxW, sh * st.signature.w / st.signature.h);
         pg.drawImage(sigImg, { x: sx + 4, y: sy + 15, width: sw, height: sw * st.signature.h / st.signature.w });
-        const near = re => its.filter(t => re.test(t.s) && Math.abs(t.x - sx) < 40 && t.y < sy).sort((m, n) => n.y - m.y)[0];
-        const pn = near(/Printed Name/i);
+        const near = re => its.filter(t => re.test(t.s.trim()) && Math.abs(t.x - sx) < 40 && t.y < sy && sy - t.y < 190).sort((m, n) => n.y - m.y)[0];
+        const pn = near(/^Printed Name/i);
         if (pn) pg.drawText(winAnsi(i.fullName + (i.title ? " / " + i.title : "")), { x: pn.x, y: pn.y + 13, size: 9.5, font, color: ink });
         const dt = near(/^(Executed\s+)?Date\b/i);
         if (dt) pg.drawText(dateStr, { x: dt.x, y: dt.y + 13, size: 9.5, font, color: ink });
-        stamped = true; break outer;
+        else if (pn) pg.drawText("Date: " + dateStr, { x: pn.x, y: pn.y - 16, size: 9.5, font, color: ink });   // block has no date line
+        // label the block for the signature record (nearest heading above it)
+        const head = its.filter(t => t.y > sy + 40 && t.y < sy + 320 && t.x < 120 && /[A-Za-z]{4}/.test(t.s) && t.s.trim().length < 48 && !/[.,;:]$/.test(t.s.trim()) && !/Signature$/.test(t.s.trim())).sort((m, n) => m.y - n.y)[0];
+        placed.push("p." + (p + 1) + (head ? " (" + head.s.trim().slice(0, 40) + ")" : ""));
+        break;   // one subcontractor block per page
       }
+    }
+    stamped = placed.length > 0;
+    // 2b) Appendix C "Part 1 — Subcontractor Information": fill what we know (never banking details)
+    for (let p = 0; p < items.length; p++) {
+      const its = items[p];
+      if (!its.some(t => /Part 1/.test(t.s)) || !its.some(t => /Subcontractor Information/.test(t.s))) continue;
+      const hint = its.find(t => /Full name as shown on W-9/i.test(t.s));
+      const lbl = its.find(t => /^Legal Business Name/i.test(t.s.trim()));
+      if (!lbl) continue;
+      const vx = hint ? hint.x : lbl.x + 132, pg = pages[p];
+      const put = (labelRe, val, firstLineOf) => {
+        let L = its.find(t => labelRe.test(t.s.trim()) && Math.abs(t.x - lbl.x) < 10);
+        if (!L) return;
+        if (firstLineOf) { const up = its.filter(t => Math.abs(t.x - lbl.x) < 10 && t.y > L.y && t.y - L.y < 20).sort((m, n) => m.y - n.y)[0]; if (up) L = up; }
+        its.filter(t => Math.abs(t.y - L.y) < 4 && t.x >= vx - 3).forEach(h => pg.drawRectangle({ x: h.x - 1, y: h.y - 3, width: h.w + 3, height: h.h + 5, color: rgb(1, 1, 1) }));
+        if (val) pg.drawText(winAnsi(val), { x: vx, y: L.y, size: 10, font, color: ink });
+      };
+      put(/^Legal Business Name/i, i.contractName);
+      put(/^Federal Tax ID/i, "See W-9 on file");
+      put(/^Address Line 1/i, i.street);
+      put(/^Address Line 2/i, i.unit || "");
+      put(/^City, State, ZIP/i, `${i.city}, ${i.state} ${i.zip}`);
+      put(/^Primary Contact Name/i, i.fullName);
+      put(/^Phone:?$/i, i.phone, true);
+      put(/^Email:?$/i, i.email, true);
     }
     // 3) Signature record page
     const page = doc.addPage([612, 792]);
@@ -616,7 +648,7 @@
     line("Reference No.", refId);
     line("Signature method", st.signature.mode === "draw" ? "Drawn on screen" : "Typed name adopted as signature");
     line("Pages viewed", d.maxPage + " of " + d.pdf.numPages);
-    line("Signature placed", stamped ? "On the document's SUBCONTRACTOR Signature line and on this page" : "On this page");
+    line("Signature placed", stamped ? placed.length + " SUBCONTRACTOR signature block" + (placed.length > 1 ? "s" : "") + ": " + placed.join("; ") + "; and on this page" : "On this page");
     line("Device", navigator.userAgent);
     y -= 4;
     page.drawText("Signature", { x: L, y, size: 9, font: bold, color: rgb(0.35, 0.38, 0.42) });

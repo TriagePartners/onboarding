@@ -16,12 +16,18 @@
    HOW TO RETIRE A SOW
    Set  active: false  — it disappears from the recruiter page.
 
-   The portal finds the "SUBCONTRACTOR Signature" line in each PDF and
-   places the candidate's signature, name/title and date there. It also
+   The portal finds EVERY "SUBCONTRACTOR Signature" block in each PDF and
+   places the candidate's signature, name/title and date in each one.
+   It also fills Appendix C Part 1 (name, address, contact) but never banking. It also
    adds a signature-record page at the end of every signed document.
    ===================================================================== */
 
 window.TP_CONTRACTS = {
+
+  /* Every "SUBCONTRACTOR Signature" block in a document gets signed, named and dated.
+     To leave a block unsigned, add a phrase from that page here,
+     e.g. ["ACH DIRECT DEPOSIT"] to skip the ACH authorization in Appendix C. */
+  skipSignatureOnPagesContaining: [],
 
   /* One MSA per worker type. */
   msa: {
