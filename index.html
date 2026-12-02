@@ -23,7 +23,7 @@
   </div>
   <div class="eyebrow" id="heroEyebrow">Contractor Onboarding</div>
   <h1 id="portalTitle">Contractor Onboarding</h1>
-  <p id="heroSub">Complete your onboarding packet in about 15 minutes: basic info, license, W-9, insurance, agreements and badge photo.</p>
+  <p id="heroSub">Complete your onboarding packet in about 15 minutes: basic info, license, insurance, agreements, W-9 and badge photo.</p>
 </div><div class="progress-wrap"><div class="progress-bar" id="progress"></div></div></header>
 
 <!-- ============ invalid / expired link ============ -->
@@ -51,7 +51,7 @@
         <div class="checklist-grid">
           <div class="need"><span class="n-ico">&#128100;</span><div><b>Basic info</b><br><span class="small muted">Contact, address, DOB, last 4 of SSN</span></div></div>
           <div class="need"><span class="n-ico">&#129706;</span><div><b>Driver's license</b><br><span class="small muted">Photos of front &amp; back</span></div></div>
-          <div class="need"><span class="n-ico">&#128196;</span><div><b>W-9</b><br><span class="small muted">Filled out &amp; signed</span></div></div>
+          <div class="need"><span class="n-ico">&#128196;</span><div><b>W-9 info</b><br><span class="small muted">Your SSN or EIN &mdash; we fill out the form</span></div></div>
           <div class="need"><span class="n-ico">&#128737;</span><div><b>Certificate of Insurance</b><br><span class="small muted">From your insurance agent</span></div></div>
           <div class="need"><span class="n-ico">&#9997;</span><div><b>Sign agreements</b><br><span class="small muted" id="needContracts">MSA &amp; SOW</span></div></div>
           <div class="need"><span class="n-ico">&#128247;</span><div><b>Badge photo</b><br><span class="small muted">Take one with your phone</span></div></div>
@@ -126,44 +126,10 @@
       </div>
     </section>
 
-    <!-- ============ STEP 3: W-9 ============ -->
-    <section class="step hidden" data-step="w9" data-label="W-9">
-      <div class="card">
-        <div class="step-kicker">Step 3</div>
-        <h2>W-9 tax form</h2>
-        <p class="muted">We need a completed and signed IRS Form W-9 to pay you and send your 1099.</p>
-        <div class="example" style="grid-template-columns:1fr 1fr">
-          <div>
-            <h3>1. Download &amp; fill it out</h3>
-            <p class="small">Use the official IRS form. You can type into it on a computer or phone, then sign and save.</p>
-            <a class="btn btn-ghost btn-sm" href="https://www.irs.gov/pub/irs-pdf/fw9.pdf" target="_blank" rel="noopener">&#11015; Download IRS Form W-9</a>
-            <h3 style="margin-top:18px">2. Double-check these lines</h3>
-            <ul class="tips small">
-              <li><b>Line 1 — Name:</b> <span id="w9Line1"></span></li>
-              <li><b>Line 2 — Business name:</b> <span id="w9Line2"></span></li>
-              <li><b>Line 3a:</b> check the box that matches your tax setup (individual/sole proprietor, single-member LLC, etc.)</li>
-              <li><b>Part I:</b> your SSN <i>or</i> EIN — whichever goes with the Line 1 name</li>
-              <li><b>Part II:</b> signed and dated</li>
-              <li>Address matches what you entered in Step 1</li>
-            </ul>
-          </div>
-          <div>
-            <h3>3. Upload it</h3>
-            <div class="drop" data-slot="w9" data-kind="doc">
-              <div class="d-title">Completed W-9</div>
-              <div class="d-sub">PDF, or a clear photo of every page</div>
-            </div>
-            <div class="callout info small"><span class="ico">&#128274;</span><div>Your W-9 contains your full SSN or EIN. It's sent encrypted and stored with restricted access.</div></div>
-          </div>
-        </div>
-        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
-      </div>
-    </section>
-
-    <!-- ============ STEP 4: COI ============ -->
+    <!-- ============ STEP 3: COI ============ -->
     <section class="step hidden" data-step="coi" data-label="Insurance (COI)">
       <div class="card">
-        <div class="step-kicker">Step 4</div>
+        <div class="step-kicker">Step 3</div>
         <h2>Certificate of Insurance (COI)</h2>
         <p class="muted" id="coiIntro"></p>
         <div class="callout info small"><span class="ico">&#128161;</span><div><b>Easiest way:</b> send your insurance agent this page's example and the checklist. Agents issue COIs every day — they'll know exactly what to do. <a id="coiPdfLink" href="#" target="_blank" rel="noopener">Download example (PDF)</a></div></div>
@@ -192,10 +158,10 @@
       </div>
     </section>
 
-    <!-- ============ STEP 5: Contracts ============ -->
+    <!-- ============ STEP 4: Contracts ============ -->
     <section class="step hidden" data-step="contracts" data-label="Sign agreements">
       <div class="card">
-        <div class="step-kicker">Step 5</div>
+        <div class="step-kicker">Step 4</div>
         <h2>Review &amp; sign your agreements</h2>
         <p class="muted">Read each document all the way through, then sign. You'll be able to download signed copies when you finish.</p>
 
@@ -228,6 +194,82 @@
           </div>
           <div id="signedStamp" class="signed-stamp hidden"></div>
         </div>
+        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 5: W-9 ============ -->
+    <section class="step hidden" data-step="w9" data-label="W-9">
+      <div class="card">
+        <div class="step-kicker">Step 5</div>
+        <h2>W-9 tax form</h2>
+        <p class="muted">We need a signed IRS Form W-9 to pay you and send your 1099. Answer the questions below and we'll fill out the official IRS form for you and sign it with the signature you just created.</p>
+        <div class="choice-row" id="w9Mode" style="margin-bottom:18px">
+          <button type="button" class="choice on" data-mode="fill"><b>Fill it out here</b><span>Recommended &middot; about 2 minutes</span></button>
+          <button type="button" class="choice" data-mode="upload"><b>Upload a W-9</b><span>I already have a completed, signed one</span></button>
+        </div>
+
+        <div id="w9Fill">
+          <form id="w9Form" class="grid" novalidate autocomplete="off">
+            <div class="section-title">Lines 1&ndash;2 &middot; Name</div>
+            <div class="field c6"><label for="w9Name">Line 1 &mdash; Name, as shown on your income tax return <span class="req">*</span></label><input type="text" id="w9Name"><div class="err">Required</div>
+              <div class="hint">Sole proprietors and single-member LLCs: put the <b>owner's</b> name here, not the business name.</div></div>
+            <div class="field c6"><label for="w9Biz">Line 2 &mdash; Business name / disregarded entity name, if different from Line 1</label><input type="text" id="w9Biz"></div>
+
+            <div class="section-title">Line 3a &middot; Federal tax classification</div>
+            <div class="field c6" id="w9ClassField"><div class="w9class" id="w9Class"></div><div class="err">Choose one</div></div>
+            <div class="field c3 hidden" id="w9LlcWrap"><label for="w9Llc">LLC is taxed as <span class="req">*</span></label>
+              <select id="w9Llc"><option value="">Select&hellip;</option><option value="C">C &mdash; C corporation</option><option value="S">S &mdash; S corporation</option><option value="P">P &mdash; Partnership</option></select>
+              <div class="err">Required</div><div class="hint">Single-member LLC taxed as you personally? Choose <b>Individual/sole proprietor</b> above instead.</div></div>
+            <div class="field c3 hidden" id="w9OtherWrap"><label for="w9Other">Describe <span class="req">*</span></label><input type="text" id="w9Other"><div class="err">Required</div></div>
+            <label class="check c6 hidden" id="w9ForeignWrap"><input type="checkbox" id="w9Foreign"><span><b>Line 3b:</b> I have foreign partners, owners or beneficiaries</span></label>
+            <details class="c6 w9more"><summary>Line 4 &middot; Exemption codes <span class="muted small">(most people leave these blank)</span></summary>
+              <div class="grid" style="margin-top:10px">
+                <div class="field c3"><label for="w9Exempt">Exempt payee code (if any)</label><input type="text" id="w9Exempt" maxlength="2"></div>
+                <div class="field c3"><label for="w9Fatca">FATCA exemption code (if any)</label><input type="text" id="w9Fatca" maxlength="2"></div>
+              </div></details>
+
+            <div class="section-title">Lines 5&ndash;6 &middot; Address</div>
+            <div class="field c4"><label for="w9Addr">Line 5 &mdash; Address (number, street, apt or suite) <span class="req">*</span></label><input type="text" id="w9Addr"><div class="err">Required</div></div>
+            <div class="field c2"><label for="w9City">Line 6 &mdash; City, state, ZIP <span class="req">*</span></label><input type="text" id="w9City"><div class="err">Required</div></div>
+
+            <div class="section-title">Part I &middot; Taxpayer Identification Number (TIN)</div>
+            <div class="field c6"><div class="seg" id="w9TinType"><button type="button" data-t="SSN" class="on">Social Security Number</button><button type="button" data-t="EIN">Employer ID Number (EIN)</button></div>
+              <div class="hint" id="w9TinWhich"></div></div>
+            <div class="field c3"><label for="w9Tin" id="w9TinLabel">Social Security Number <span class="req">*</span></label>
+              <div class="input-group"><input type="password" id="w9Tin" inputmode="numeric" autocomplete="off"><button type="button" id="w9TinToggle">Show</button></div>
+              <div class="err" id="w9TinErr">Enter all 9 digits</div></div>
+
+            <div class="section-title">Part II &middot; Certification</div>
+            <div class="c6 cert">
+              <b>Under penalties of perjury, I certify that:</b>
+              <ol>
+                <li>The number shown on this form is my correct taxpayer identification number (or I am waiting for a number to be issued to me); and</li>
+                <li id="w9Item2">I am not subject to backup withholding because (a) I am exempt from backup withholding, or (b) I have not been notified by the Internal Revenue Service (IRS) that I am subject to backup withholding as a result of a failure to report all interest or dividends, or (c) the IRS has notified me that I am no longer subject to backup withholding; and</li>
+                <li>I am a U.S. citizen or other U.S. person (defined in the IRS instructions); and</li>
+                <li>The FATCA code(s) entered on this form (if any) indicating that I am exempt from FATCA reporting is correct.</li>
+              </ol>
+              <span class="small muted">From IRS Form W-9 (Rev. March 2024). <a href="https://www.irs.gov/forms-pubs/about-form-w-9" target="_blank" rel="noopener">IRS instructions</a></span>
+            </div>
+            <label class="check c6"><input type="checkbox" id="w9Backup"><span>The IRS has notified me that I am <b>currently subject to backup withholding</b>. <span class="muted">(This crosses out item 2. Most people leave it unchecked.)</span></span></label>
+            <label class="check c6" id="w9CertWrap"><input type="checkbox" id="w9Cert"><span><b>I certify the statements above under penalties of perjury</b> and sign this Form W-9 electronically with my signature: <img id="w9SigImg" alt="" style="height:30px;vertical-align:middle;margin-left:6px"></span></label>
+          </form>
+          <div style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="w9Preview">&#128065; Preview my completed W-9</button></div>
+        </div>
+
+        <div id="w9Upload" class="hidden">
+          <div class="example" style="grid-template-columns:1fr 1fr">
+            <div>
+              <p class="small">Use the official IRS form, signed and dated in Part II.</p>
+              <a class="btn btn-ghost btn-sm" href="fw9.pdf" target="_blank" rel="noopener">&#11015; Blank IRS Form W-9</a>
+            </div>
+            <div class="drop" data-slot="w9Upload" data-kind="doc">
+              <div class="d-title">Completed W-9</div>
+              <div class="d-sub">PDF, or a clear photo of page 1</div>
+            </div>
+          </div>
+        </div>
+        <div class="callout info small"><span class="ico">&#128274;</span><div>Your full SSN/EIN goes <b>only</b> on the W-9 PDF. It is never shown in emails or saved on this device.</div></div>
         <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
       </div>
     </section>

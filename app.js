@@ -339,19 +339,130 @@
   ------------------------------------------------------------------ */
   function setupLicense() { $("#dlTips").innerHTML = (R.license || []).map(t => `<li>${esc(t)}</li>`).join(""); }
 
+  /* ---------------- W-9: fill-in form -> official IRS PDF ---------------- */
+  const W9_CLASSES = [
+    { v: "1", label: "Individual / sole proprietor" }, { v: "2", label: "C corporation" }, { v: "3", label: "S corporation" },
+    { v: "4", label: "Partnership" }, { v: "5", label: "Trust / estate" }, { v: "6", label: "LLC" }, { v: "7", label: "Other" }
+  ];
+  const w9 = { mode: "fill", tinType: "SSN", prefilled: false };
+  function w9Class() { return ($('input[name="w9class"]:checked') || {}).value || ""; }
   function setupW9() {
-    const upd = () => {
-      const i = readInfo();
-      if (st.type === "C2C") {
-        $("#w9Line1").innerHTML = `your company's legal name${i.businessName ? " — <b>" + esc(i.businessName) + "</b>" : ""} (single-member LLCs: the owner's name, with the LLC on Line 2)`;
-        $("#w9Line2").innerHTML = "business / DBA name, if different from Line 1";
-      } else {
-        $("#w9Line1").innerHTML = `your legal name — <b>${esc(i.fullName || "as shown on your tax return")}</b>`;
-        $("#w9Line2").innerHTML = i.businessName ? `your LLC — <b>${esc(i.businessName)}</b>` : "leave blank if you don't have an LLC";
-      }
+    $("#w9Class").innerHTML = W9_CLASSES.map(c => `<label class="check"><input type="radio" name="w9class" value="${c.v}"><span>${c.label}</span></label>`).join("");
+    $$("#w9Mode .choice").forEach(b => b.addEventListener("click", () => {
+      w9.mode = b.dataset.mode;
+      $$("#w9Mode .choice").forEach(x => x.classList.toggle("on", x === b));
+      $("#w9Fill").classList.toggle("hidden", w9.mode !== "fill");
+      $("#w9Upload").classList.toggle("hidden", w9.mode !== "upload");
+    }));
+    const syncClass = () => {
+      const c = w9Class(), llc = $("#w9Llc").value;
+      $$("#w9Class .check").forEach(l => l.classList.toggle("on", l.querySelector("input").checked));
+      $("#w9LlcWrap").classList.toggle("hidden", c !== "6");
+      $("#w9OtherWrap").classList.toggle("hidden", c !== "7");
+      $("#w9ForeignWrap").classList.toggle("hidden", !(c === "4" || c === "5" || (c === "6" && llc === "P")));
+      $("#w9ClassField").classList.remove("invalid");
+      // sensible default for TIN type
+      if (c === "1") setTinType("SSN"); else if (["2", "3", "4", "5"].includes(c) || (c === "6" && llc)) setTinType("EIN");
     };
-    document.querySelector('section[data-step="w9"]').addEventListener("focusin", upd);
-    new MutationObserver(upd).observe(document.querySelector('section[data-step="w9"]'), { attributes: true, attributeFilter: ["class"] });
+    $("#w9Class").addEventListener("change", syncClass);
+    $("#w9Llc").addEventListener("change", syncClass);
+    $$("#w9TinType button").forEach(b => b.addEventListener("click", () => setTinType(b.dataset.t)));
+    $("#w9Tin").addEventListener("input", e => {
+      const d = e.target.value.replace(/\D/g, "").slice(0, 9);
+      e.target.value = w9.tinType === "SSN" ? (d.length > 5 ? `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d)
+                                            : (d.length > 2 ? `${d.slice(0, 2)}-${d.slice(2)}` : d);
+      e.target.closest(".field").classList.remove("invalid");
+    });
+    $("#w9TinToggle").addEventListener("click", () => { const i = $("#w9Tin"); i.type = i.type === "password" ? "text" : "password"; $("#w9TinToggle").textContent = i.type === "password" ? "Show" : "Hide"; });
+    $("#w9Backup").addEventListener("change", e => { $("#w9Item2").classList.toggle("struck", e.target.checked); e.target.closest(".check").classList.toggle("on", e.target.checked); });
+    $("#w9Cert").addEventListener("change", e => e.target.closest(".check").classList.toggle("on", e.target.checked));
+    $$("#w9Form input[type=text]").forEach(el => el.addEventListener("input", () => el.closest(".field")?.classList.remove("invalid")));
+    $("#w9Preview").addEventListener("click", async () => {
+      const v = validateW9(); if (v !== true) return TP.toast(v);
+      const win = window.open("", "_blank");
+      try { const blob = await buildW9Pdf(st.refId || "PREVIEW"); const url = URL.createObjectURL(blob); if (win) win.location = url; else location.href = url; }
+      catch (e) { console.error(e); if (win) win.close(); TP.toast("Couldn't build the W-9 preview."); }
+    });
+    // prefill when the step opens
+    new MutationObserver(() => { if (!document.querySelector('section[data-step="w9"]').classList.contains("hidden")) onEnterW9(); })
+      .observe(document.querySelector('section[data-step="w9"]'), { attributes: true, attributeFilter: ["class"] });
+  }
+  function setTinType(t) {
+    if (w9.tinType !== t) $("#w9Tin").value = "";
+    w9.tinType = t;
+    $$("#w9TinType button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+    $("#w9TinLabel").innerHTML = (t === "SSN" ? "Social Security Number" : "Employer Identification Number") + ' <span class="req">*</span>';
+    $("#w9Tin").placeholder = t === "SSN" ? "123-45-6789" : "12-3456789";
+    $("#w9TinWhich").innerHTML = t === "SSN" ? "Individuals, sole proprietors and single-member LLCs usually use their SSN." : "Corporations, partnerships and LLCs taxed as a corporation or partnership use their EIN.";
+  }
+  function onEnterW9() {
+    const i = readInfo();
+    if (st.signature) $("#w9SigImg").src = st.signature.dataUrl;
+    if (w9.prefilled) return;
+    w9.prefilled = true;
+    if (st.type === "C2C") { $("#w9Name").value = i.businessName || i.fullName; }
+    else { $("#w9Name").value = i.fullName; $("#w9Biz").value = i.businessName || ""; if (!i.businessName) { $('input[name="w9class"][value="1"]').checked = true; } }
+    $("#w9Addr").value = [i.street, i.unit].filter(Boolean).join(", ");
+    $("#w9City").value = `${i.city}, ${i.state} ${i.zip}`;
+    $("#w9Class").dispatchEvent(new Event("change"));
+    setTinType(w9.tinType);
+  }
+  function readW9() {
+    const v = id => ($("#" + id).value || "").trim();
+    return { name: v("w9Name"), biz: v("w9Biz"), cls: w9Class(), llc: $("#w9Llc").value, other: v("w9Other"),
+      foreign: $("#w9Foreign").checked && !$("#w9ForeignWrap").classList.contains("hidden"),
+      exempt: v("w9Exempt"), fatca: v("w9Fatca"), addr: v("w9Addr"), city: v("w9City"),
+      tinType: w9.tinType, tin: v("w9Tin").replace(/\D/g, ""), backup: $("#w9Backup").checked, cert: $("#w9Cert").checked };
+  }
+  function validateW9() {
+    const d = readW9(); let bad = null;
+    const mark = (el, ok) => { const f = el.closest(".field"); if (f) f.classList.toggle("invalid", !ok); if (!ok && !bad) bad = f || el; };
+    mark($("#w9Name"), !!d.name);
+    mark($("#w9Class"), !!d.cls);
+    if (d.cls === "6") mark($("#w9Llc"), !!d.llc);
+    if (d.cls === "7") mark($("#w9Other"), !!d.other);
+    mark($("#w9Addr"), !!d.addr); mark($("#w9City"), !!d.city);
+    let tinOk = d.tin.length === 9 && !/^(\d)\1{8}$/.test(d.tin);
+    $("#w9TinErr").textContent = "Enter all 9 digits";
+    if (tinOk && d.tinType === "SSN" && st.info.ssnLast4 && d.tin.slice(-4) !== st.info.ssnLast4) { tinOk = false; $("#w9TinErr").textContent = `Last 4 don't match what you entered in Step 1 (${st.info.ssnLast4})`; }
+    mark($("#w9Tin"), tinOk);
+    if (bad) { bad.scrollIntoView({ behavior: "smooth", block: "center" }); return "Please fix the highlighted W-9 fields"; }
+    if (!st.signature) return "Please sign your agreements first (Step 4)";
+    if (!d.cert) { $("#w9CertWrap").scrollIntoView({ behavior: "smooth", block: "center" }); return "Check the certification box to sign your W-9"; }
+    return true;
+  }
+  async function buildW9Pdf(refId) {
+    const { PDFDocument, StandardFonts, rgb } = PDFLib, d = readW9();
+    const bytes = await (await fetch("fw9.pdf", { cache: "no-cache" })).arrayBuffer();
+    const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+    const form = src.getForm(), P = "topmostSubform[0].Page1[0].";
+    const txt = (n, v) => { try { form.getTextField(P + n).setText(winAnsi(v || "")); } catch (e) { console.warn("W-9 field", n, e.message); } };
+    txt("f1_01[0]", d.name); txt("f1_02[0]", d.biz);
+    try { form.getCheckBox(P + `Boxes3a-b_ReadOrder[0].c1_1[${+d.cls - 1}]`).check(); } catch (e) { console.warn(e); }
+    if (d.cls === "6") txt("Boxes3a-b_ReadOrder[0].f1_03[0]", d.llc);
+    if (d.cls === "7") txt("Boxes3a-b_ReadOrder[0].f1_04[0]", d.other);
+    if (d.foreign) { try { form.getCheckBox(P + "Boxes3a-b_ReadOrder[0].c1_2[0]").check(); } catch (e) { } }
+    txt("f1_05[0]", d.exempt); txt("f1_06[0]", d.fatca);
+    txt("Address_ReadOrder[0].f1_07[0]", d.addr); txt("Address_ReadOrder[0].f1_08[0]", d.city);
+    try { const r = form.getTextField(P + "f1_09[0]"); r.enableMultiline(); r.setText("Triage Partners, LLC\n205 S. Hoover Blvd., Ste. 401\nTampa, FL 33609"); r.setFontSize(8); } catch (e) { }
+    if (d.tinType === "SSN") { txt("f1_11[0]", d.tin.slice(0, 3)); txt("f1_12[0]", d.tin.slice(3, 5)); txt("f1_13[0]", d.tin.slice(5)); }
+    else { txt("f1_14[0]", d.tin.slice(0, 2)); txt("f1_15[0]", d.tin.slice(2)); }
+    form.flatten();
+    const out = await PDFDocument.create();
+    const [page] = await out.copyPages(src, [0]); out.addPage(page);
+    const font = await out.embedFont(StandardFonts.Helvetica), ink = rgb(0.05, 0.16, 0.30);
+    const H = page.getHeight();
+    // Part II: cross out item 2 if subject to backup withholding
+    if (d.backup) [[36, 560.6, 485.5], [45, 572.3, 495.1], [45, 206.5, 504.7]].forEach(([x1, x2, yc]) =>
+      page.drawLine({ start: { x: x1, y: H - yc }, end: { x: x2, y: H - yc }, thickness: 0.9, color: rgb(0.1, 0.1, 0.1) }));
+    // signature + date on the "Sign Here" line
+    const sig = await out.embedPng(st.signature.pngBytes), sh = 19, sw = Math.min(235, sh * st.signature.w / st.signature.h);
+    page.drawImage(sig, { x: 124, y: H - 597, width: sw, height: sw * st.signature.h / st.signature.w });
+    const now = new Date(), mmdd = `${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}/${now.getFullYear()}`;
+    page.drawText(mmdd, { x: 408, y: H - 596, size: 10, font, color: ink });
+    page.drawText(winAnsi(`Electronically signed ${now.toISOString()} by ${st.info.fullName} via ${S.companyName || "Triage Partners"} onboarding portal. Ref ${refId}.`),
+      { x: 36, y: 14, size: 6.5, font, color: rgb(0.35, 0.38, 0.42) });
+    return new Blob([await out.save()], { type: "application/pdf" });
   }
 
   function setupCoi() {
@@ -845,7 +956,10 @@
       if (!st.slots.dlBack) return "Add a photo of the BACK of your license";
       return true;
     },
-    w9() { return st.slots.w9 ? true : "Upload your completed W-9"; },
+    w9() {
+      if (w9.mode === "upload") return st.slots.w9Upload ? true : "Upload your completed W-9";
+      return validateW9();
+    },
     coi() {
       if (!st.slots.coi && !st.coiLater) return "Upload your Certificate of Insurance";
       return true;
@@ -883,7 +997,7 @@
   async function buildPacket(level) {
     const i = st.info, base = `${TP.slug(i.lastName)}_${TP.slug(i.firstName)}_${st.refId}`;
     // rebuild compressed uploads at this level
-    for (const k of ["dlFront", "dlBack", "w9", "coi", "autoDec"]) {
+    for (const k of ["dlFront", "dlBack", "w9Upload", "coi", "autoDec"]) {
       const sl = st.slots[k]; if (!sl) continue;
       if (sl.level !== level) { sl.level = level; await buildSlot(sl); }
     }
@@ -896,7 +1010,8 @@
     const add = (field, blob, suffix, ext) => files.push({ field, blob, name: `${base}_${suffix}.${ext}` });
     add("dl_front", st.slots.dlFront.blob, "DL_Front", st.slots.dlFront.ext);
     add("dl_back", st.slots.dlBack.blob, "DL_Back", st.slots.dlBack.ext);
-    add("w9", st.slots.w9.blob, "W9", st.slots.w9.ext);
+    if (w9.mode === "fill") add("w9", await buildW9Pdf(st.refId), "W9", "pdf");
+    else add("w9", st.slots.w9Upload.blob, "W9", st.slots.w9Upload.ext);
     if (st.slots.coi) add("coi", st.slots.coi.blob, "COI", st.slots.coi.ext);
     if (st.slots.autoDec) add("auto_dec", st.slots.autoDec.blob, "Auto_Dec_Page", st.slots.autoDec.ext);
     add("signed_msa", st.signedBlobs.MSA, `MSA_${String(st.msa.number).replace(/[^\w.-]/g, "")}_Signed`, "pdf");
@@ -928,6 +1043,9 @@
         autoDecPageAttached: !!st.slots.autoDec,
         checklistConfirmedByCandidate: coiCfg.checklist.map((t, k) => ({ item: t.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&"), checked: !!$("#coiReq" + k)?.checked }))
       },
+      w9: (() => { const d = readW9(); return w9.mode === "fill"
+        ? { method: "Filled in portal (IRS Form W-9 Rev. March 2024)", line1Name: d.name, line2Business: d.biz, taxClassification: (W9_CLASSES.find(c => c.v === d.cls) || {}).label + (d.cls === "6" ? " (" + d.llc + ")" : d.cls === "7" ? " (" + d.other + ")" : ""), tinType: d.tinType, tinLast4: d.tin.slice(-4), backupWithholding: d.backup, foreignPartners: d.foreign, exemptPayeeCode: d.exempt, fatcaCode: d.fatca }
+        : { method: "Uploaded by candidate" }; })(),
       badgePhoto: { exifDate: st.photo.exifDate, autoChecks: st.photo.qc.map(q => q.s.toUpperCase() + ": " + q.t), attestedCurrentAndUnused: true },
       signature: { method: st.signature.mode },
       files: files.map(f => ({ field: f.field, name: f.name, bytes: f.blob.size })),
