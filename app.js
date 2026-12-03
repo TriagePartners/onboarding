@@ -10,7 +10,6 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const esc = TP.esc;
-  const THIS_YEAR = new Date().getFullYear();
 
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
 
@@ -20,12 +19,11 @@
   const st = {
     invite: null, type: null, sow: null, msa: null,
     info: {},
-    slots: {},             // dlFront, dlBack, w9, coi, autoDec, photo  -> {sources:[File], blob, name, kind, level, preview}
+    slots: {},             // w9Upload, coi, autoDec  -> {sources:[File], blob, name, kind, level, preview}
     coiLater: false,
     signature: null,       // {pngBytes, dataUrl}
     docs: [],              // [{key, meta, bytes, sha256, pdf, read, maxPage, signedAt, signedBlob}]
     activeDoc: 0,
-    photo: { exifDate: null, qc: [] },
     packet: null,          // built files for submit
     submitted: false,
     stepIdx: 0
@@ -35,7 +33,6 @@
      Reference lists
   ------------------------------------------------------------------ */
   const STATES = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["PR","Puerto Rico"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
-  const COUNTRIES = ["United States","Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda","Argentina","Armenia","Australia","Austria","Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize","Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil","Brunei","Bulgaria","Burkina Faso","Burundi","Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad","Chile","China","Colombia","Comoros","Congo","Costa Rica","Côte d'Ivoire","Croatia","Cuba","Cyprus","Czechia","Democratic Republic of the Congo","Denmark","Djibouti","Dominica","Dominican Republic","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia","Eswatini","Ethiopia","Fiji","Finland","France","Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati","Kosovo","Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein","Lithuania","Luxembourg","Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands","Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montenegro","Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger","Nigeria","North Korea","North Macedonia","Norway","Oman","Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Rwanda","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands","Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka","Sudan","Suriname","Sweden","Switzerland","Syria","Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga","Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu","Uganda","Ukraine","United Arab Emirates","United Kingdom","Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"];
 
   /* ------------------------------------------------------------------
      Boot
@@ -70,7 +67,7 @@
     $("#helpBody").innerHTML = (inv.r ? `Your recruiter: <b style="color:#111">${esc(inv.r)}</b>${inv.re ? `<br><a href="mailto:${esc(inv.re)}">${esc(inv.re)}</a>` : ""}<br><br>` : "") +
       `Onboarding team:<br><a href="mailto:${esc(S.supportEmail)}">${esc(S.supportEmail)}</a>${S.supportPhone ? "<br>" + esc(S.supportPhone) : ""}`;
     buildStepper();
-    setupWelcome(); setupInfo(); setupUploads(); setupLicense(); setupW9(); setupCoi(); setupContracts(); setupPhoto(); setupReview();
+    setupWelcome(); setupInfo(); setupUploads(); setupW9(); setupCoi(); setupContracts(); setupReview();
     $$("[data-next]").forEach(b => b.addEventListener("click", next));
     $$("[data-prev]").forEach(b => b.addEventListener("click", prev));
     window.addEventListener("beforeunload", e => { if (!st.submitted && st.stepIdx > 0) { e.preventDefault(); e.returnValue = ""; } });
@@ -142,14 +139,10 @@
   }
   function setupInfo() {
     fillSelect($("#state"), STATES);
-    fillSelect($("#citizenship"), COUNTRIES);
-    fillSelect($("#phoneMake"), R.phoneMakes || []);
-    fillSelect($("#carrier"), R.carriers || []);
     const inv = st.invite;
     if (inv.f) $("#firstName").value = inv.f;
     if (inv.l) $("#lastName").value = inv.l;
     if (inv.e) $("#email").value = inv.e;
-    $("#dob").max = new Date().toISOString().slice(0, 10);
 
     if (st.type === "C2C") {
       $("#bizTitle").textContent = "Company";
@@ -164,13 +157,7 @@
       const d = e.target.value.replace(/\D/g, "").replace(/^1/, "").slice(0, 10);
       e.target.value = d.length > 6 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : d;
     });
-    $("#ssn4").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4));
     $("#zip").addEventListener("input", e => e.target.value = e.target.value.replace(/[^\d-]/g, "").slice(0, 10));
-    $("#ssnToggle").addEventListener("click", () => {
-      const i = $("#ssn4"); i.type = i.type === "password" ? "text" : "password";
-      $("#ssnToggle").textContent = i.type === "password" ? "Show" : "Hide";
-    });
-    $("#carrier").addEventListener("change", e => $("#carrierOtherWrap").classList.toggle("hidden", e.target.value !== "Other"));
     $$("#infoForm input, #infoForm select").forEach(el => {
       el.addEventListener("input", () => { el.closest(".field")?.classList.remove("invalid"); updateContractName(); });
       el.addEventListener("change", updateContractName);
@@ -181,9 +168,7 @@
     const v = id => ($("#" + id).value || "").trim();
     const i = {
       firstName: v("firstName"), middleName: v("middleName"), lastName: v("lastName"),
-      email: v("email"), phone: v("phone"), phoneMake: v("phoneMake"),
-      carrier: v("carrier") === "Other" ? (v("carrierOther") || "Other") : v("carrier"),
-      dob: v("dob"), ssnLast4: v("ssn4"), citizenship: v("citizenship"),
+      email: v("email"), phone: v("phone"),
       street: v("street"), unit: v("unit"), city: v("city"), state: v("state"), zip: v("zip"),
       businessName: v("llc"), title: v("title")
     };
@@ -195,15 +180,9 @@
     const i = readInfo();
     $("#contractNamePreview").innerHTML = `<span class="ico">&#128221;</span><div>Your contract will be issued to <b>${esc(i.contractName || "—")}</b>. This must match the name on your W-9 and the <i>Insured</i> on your COI.</div>`;
   }
-  function ageOn(dob) {
-    const d = new Date(dob + "T00:00:00"), n = new Date();
-    let a = n.getFullYear() - d.getFullYear();
-    if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--;
-    return a;
-  }
 
   /* ------------------------------------------------------------------
-     Upload tiles (license, W-9, COI)
+     Upload tiles (W-9, COI)
   ------------------------------------------------------------------ */
   const LEVELS = [{ max: 1800, q: 0.82 }, { max: 1500, q: 0.72 }, { max: 1250, q: 0.62 }, { max: 1050, q: 0.55 }];
 
@@ -334,11 +313,6 @@
     body.innerHTML = ""; intro.forEach(e => e.classList.remove("hidden")); btns.classList.remove("hidden"); tile.classList.remove("has");
   }
 
-  /* ------------------------------------------------------------------
-     Step 2/3/4 content
-  ------------------------------------------------------------------ */
-  function setupLicense() { $("#dlTips").innerHTML = (R.license || []).map(t => `<li>${esc(t)}</li>`).join(""); }
-
   /* ---------------- W-9: fill-in form -> official IRS PDF ---------------- */
   const W9_CLASSES = [
     { v: "1", label: "Individual / sole proprietor" }, { v: "2", label: "C corporation" }, { v: "3", label: "S corporation" },
@@ -424,7 +398,6 @@
     mark($("#w9Addr"), !!d.addr); mark($("#w9City"), !!d.city);
     let tinOk = d.tin.length === 9 && !/^(\d)\1{8}$/.test(d.tin);
     $("#w9TinErr").textContent = "Enter all 9 digits";
-    if (tinOk && d.tinType === "SSN" && st.info.ssnLast4 && d.tin.slice(-4) !== st.info.ssnLast4) { tinOk = false; $("#w9TinErr").textContent = `Last 4 don't match what you entered in Step 1 (${st.info.ssnLast4})`; }
     mark($("#w9Tin"), tinOk);
     if (bad) { bad.scrollIntoView({ behavior: "smooth", block: "center" }); return "Please fix the highlighted W-9 fields"; }
     if (!st.signature) return "Please sign your agreements first (Step 4)";
@@ -781,151 +754,6 @@
   }
 
   /* ------------------------------------------------------------------
-     Step 6 — Badge photo (crop + automatic checks)
-  ------------------------------------------------------------------ */
-  const crop = { img: null, base: 1, zoom: 1, x: 0, y: 0, W: 270, H: 360 };
-  function personSvg(o) {
-    const bg = o.bg || "#ffffff";
-    const skin = "#e7c3a1", shirt = o.shirt || "#2E75B6", hair = "#4a3426";
-    let s = `<svg viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="120" fill="${bg}"/>`;
-    if (o.busy) s += `<rect x="0" y="0" width="30" height="120" fill="#c9a36b"/><rect x="58" y="10" width="32" height="40" fill="#6a8f5a"/><circle cx="70" cy="80" r="16" fill="#d9775a"/><rect x="5" y="15" width="18" height="24" fill="#7d6bb0"/>`;
-    if (o.far) {
-      s += `<g transform="translate(36 30) scale(.2)"><circle cx="45" cy="40" r="22" fill="${skin}"/><path d="M8 210 L18 80 Q45 66 72 80 L82 210Z" fill="${shirt}"/><rect x="22" y="200" width="18" height="160" fill="#333"/><rect x="50" y="200" width="18" height="160" fill="#333"/></g>`;
-      s += `<line x1="0" y1="104" x2="90" y2="104" stroke="#ccc"/>`;
-    } else if (o.profile) {
-      s += `<path d="M10 120 Q14 88 44 84 Q74 88 80 120Z" fill="${shirt}"/><rect x="38" y="66" width="14" height="22" fill="${skin}"/>`;
-      s += `<ellipse cx="44" cy="50" rx="17" ry="21" fill="${skin}"/><path d="M60 48 l7 6 l-7 2z" fill="${skin}"/><path d="M27 44 Q30 24 48 26 Q58 28 60 38 Q48 34 40 40 Q34 52 30 56Z" fill="${hair}"/><circle cx="54" cy="46" r="1.6" fill="#333"/>`;
-    } else {
-      s += `<path d="M6 120 Q10 86 45 82 Q80 86 84 120Z" fill="${shirt}"/><rect x="38" y="64" width="14" height="22" fill="${skin}"/>`;
-      s += `<ellipse cx="45" cy="48" rx="19" ry="23" fill="${skin}"/>`;
-      if (!o.hat) s += `<path d="M26 44 Q26 22 45 22 Q64 22 64 44 Q60 32 45 31 Q30 32 26 44Z" fill="${hair}"/>`;
-      if (o.hat) s += `<path d="M24 38 Q26 18 45 18 Q64 18 66 38Z" fill="#c0392b"/><path d="M22 38 h52 q-4 5 -12 5 h-40z" fill="#962d22"/>`;
-      if (o.glasses) s += `<rect x="31" y="43" width="12" height="8" rx="3" fill="#111"/><rect x="47" y="43" width="12" height="8" rx="3" fill="#111"/><line x1="43" y1="46" x2="47" y2="46" stroke="#111" stroke-width="1.5"/>`;
-      else s += `<circle cx="38" cy="47" r="1.8" fill="#333"/><circle cx="52" cy="47" r="1.8" fill="#333"/>`;
-      s += `<path d="M39 58 q6 4 12 0" stroke="#a0522d" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
-    }
-    return s + `</svg>`;
-  }
-  function setupPhoto() {
-    $("#thisYear").textContent = "in " + THIS_YEAR;
-    const ex = [
-      { good: true, cap: "Like this", o: {} },
-      { cap: "Profile / angled", o: { profile: true } },
-      { cap: "Too far away", o: { far: true } },
-      { cap: "Hat / sunglasses", o: { hat: true, glasses: true } },
-      { cap: "Busy background", o: { busy: true } }
-    ];
-    $("#photoExamples").innerHTML = ex.map(e => `<figure><div class="frame ${e.good ? "good" : ""}">${personSvg(e.o)}<span class="badge">${e.good ? "&#10003;" : "&#10005;"}</span></div><figcaption>${e.cap}</figcaption></figure>`).join("");
-    $("#photoRules").innerHTML = (R.photo || []).map((r, i) => `<div class="rule"><b><span class="num">${i + 1}</span>${esc(r.title)}</b>${esc(r.text)}</div>`).join("");
-
-    $("#photoTake").addEventListener("click", () => $("#photoInputCam").click());
-    $("#photoUpload").addEventListener("click", () => $("#photoInputGal").click());
-    ["#photoInputCam", "#photoInputGal"].forEach(id => $(id).addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadPhoto(f); }));
-    $("#photoRetake").addEventListener("click", () => { delete st.slots.photo; crop.img = null; $("#photoEdit").classList.add("hidden"); $("#photoPick").classList.remove("hidden"); $$(".photoAtt").forEach(c => { c.checked = false; c.closest(".check").classList.remove("on"); }); });
-    $$(".photoAtt").forEach(c => c.addEventListener("change", () => c.closest(".check").classList.toggle("on", c.checked)));
-
-    const box = $("#cropper"); const ptrs = new Map(); let startDist = 0, startZoom = 1, last = null;
-    box.addEventListener("pointerdown", e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); box.setPointerCapture(e.pointerId); last = { x: e.clientX, y: e.clientY };
-      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; startDist = Math.hypot(a.x - b.x, a.y - b.y); startZoom = crop.zoom; } });
-    box.addEventListener("pointermove", e => {
-      if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; setZoom(startZoom * Math.hypot(a.x - b.x, a.y - b.y) / startDist); return; }
-      crop.x += e.clientX - last.x; crop.y += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; applyCrop();
-    });
-    ["pointerup", "pointercancel"].forEach(ev => box.addEventListener(ev, e => { ptrs.delete(e.pointerId); if (ptrs.size === 1) last = [...ptrs.values()][0]; if (!ptrs.size) scheduleQc(); }));
-    box.addEventListener("wheel", e => { e.preventDefault(); setZoom(crop.zoom * (e.deltaY < 0 ? 1.06 : 0.94)); }, { passive: false });
-    $("#zoom").addEventListener("input", e => setZoom(+e.target.value));
-  }
-  function setZoom(z) {
-    const old = crop.zoom; z = Math.max(1, Math.min(4, z)); if (z === old) return;
-    const cx = crop.W / 2, cy = crop.H / 2;      // zoom around center
-    crop.x = cx - (cx - crop.x) * z / old; crop.y = cy - (cy - crop.y) * z / old;
-    crop.zoom = z; $("#zoom").value = z; applyCrop(); scheduleQc();
-  }
-  function applyCrop() {
-    const s = crop.base * crop.zoom, w = crop.img.naturalWidth * s, h = crop.img.naturalHeight * s;
-    crop.x = Math.min(0, Math.max(crop.W - w, crop.x)); crop.y = Math.min(0, Math.max(crop.H - h, crop.y));
-    const el = $("#cropImg"); el.style.width = w + "px"; el.style.height = h + "px"; el.style.transform = `translate(${crop.x}px, ${crop.y}px)`;
-  }
-  async function loadPhoto(file) {
-    let img;
-    try { img = await loadImage(file); } catch (e) { return TP.toast("That photo format isn't supported. Use \"Take photo\" or choose a JPG/PNG."); }
-    st.photo.exifDate = await readExifDate(file);
-    crop.img = img; crop.zoom = 1; $("#zoom").value = 1;
-    crop.base = Math.max(crop.W / img.naturalWidth, crop.H / img.naturalHeight);
-    // start a bit zoomed toward the top-center, where faces usually are
-    const s = crop.base; crop.x = (crop.W - img.naturalWidth * s) / 2; crop.y = (crop.H - img.naturalHeight * s) / 2;
-    $("#cropImg").src = img.src;
-    $("#photoPick").classList.add("hidden"); $("#photoEdit").classList.remove("hidden");
-    st.slots.photo = { key: "photo", kind: "crop", sources: [file], level: 0 };
-    applyCrop(); scheduleQc();
-  }
-  function renderCrop(outW) {
-    const outH = Math.round(outW * crop.H / crop.W), c = document.createElement("canvas"); c.width = outW; c.height = outH;
-    const s = crop.base * crop.zoom, k = outW / crop.W, x = c.getContext("2d");
-    x.fillStyle = "#fff"; x.fillRect(0, 0, outW, outH);
-    x.drawImage(crop.img, -crop.x / s, -crop.y / s, crop.W / s, crop.H / s, 0, 0, outW, outH);
-    return c;
-  }
-  let qcTimer;
-  function scheduleQc() { clearTimeout(qcTimer); qcTimer = setTimeout(runQc, 220); }
-  function runQc() {
-    if (!crop.img) return;
-    const qc = [];
-    // 1. photo date
-    const ed = st.photo.exifDate;
-    if (ed) {
-      const yr = +ed.slice(0, 4);
-      qc.push(yr >= THIS_YEAR ? { s: "ok", t: `Photo taken ${ed.slice(0, 10).replace(/:/g, "-")}` } : { s: "err", t: `This photo appears to be from ${yr}. Please take a new photo this year.`, block: true });
-    } else qc.push({ s: "warn", t: "Couldn't read the photo's date — confirm below that it was taken this year." });
-    // 2. resolution
-    const srcW = crop.W / (crop.base * crop.zoom);
-    if (srcW < 360) qc.push({ s: "err", t: "Too low quality when zoomed in. Take the photo closer (shoulders up) instead of zooming.", block: true });
-    else if (srcW < 600) qc.push({ s: "warn", t: "Image quality is borderline. A closer photo will look sharper on the badge." });
-    else qc.push({ s: "ok", t: "Image quality is good" });
-    // 3. background — sample the top band and the outer sides around the head
-    const small = renderCrop(90), d = small.getContext("2d").getImageData(0, 0, 90, 120).data, lum = [];
-    for (let y = 0; y < 120; y++) for (let x = 0; x < 90; x++) {
-      const inTop = y < 10, inSide = y < 80 && (x < 10 || x > 79);
-      if (!inTop && !inSide) continue;
-      const o = (y * 90 + x) * 4; lum.push(0.2126 * d[o] + 0.7152 * d[o + 1] + 0.0722 * d[o + 2]);
-    }
-    const mean = lum.reduce((a, b) => a + b, 0) / lum.length, sd = Math.sqrt(lum.reduce((a, b) => a + (b - mean) ** 2, 0) / lum.length);
-    if (sd < 22 && mean > 185) qc.push({ s: "ok", t: "Background looks solid and light" });
-    else if (sd < 28) qc.push({ s: "warn", t: "Background looks solid but darker than white. A white wall is preferred." });
-    else qc.push({ s: "warn", t: "Background looks busy or uneven. Stand in front of a plain, solid (ideally white) wall." });
-    st.photo.qc = qc;
-    $("#photoQc").innerHTML = qc.map(q => `<li><span class="s ${q.s}">${q.s === "ok" ? "&#10003;" : q.s === "warn" ? "!" : "&#10005;"}</span><span>${esc(q.t)}</span></li>`).join("");
-  }
-  async function buildPhotoBlob(level) {
-    const w = [900, 780, 660, 600][Math.min(level, 3)], q = [0.88, 0.8, 0.72, 0.65][Math.min(level, 3)];
-    return new Promise(r => renderCrop(w).toBlob(r, "image/jpeg", q));
-  }
-  async function readExifDate(file) {
-    try {
-      const buf = await file.slice(0, 262144).arrayBuffer(), v = new DataView(buf);
-      if (v.getUint16(0) !== 0xFFD8) return null;
-      let off = 2;
-      while (off + 4 < v.byteLength) {
-        const marker = v.getUint16(off), len = v.getUint16(off + 2);
-        if (marker === 0xFFE1 && v.getUint32(off + 4) === 0x45786966) return parseTiff(v, off + 10);
-        if ((marker & 0xFF00) !== 0xFF00) break;
-        off += 2 + len;
-      }
-    } catch (e) { /* ignore */ }
-    return null;
-  }
-  function parseTiff(v, t) {
-    const le = v.getUint16(t) === 0x4949, g16 = o => v.getUint16(o, le), g32 = o => v.getUint32(o, le);
-    const str = (vo, cnt) => { const o = t + g32(vo); let s = ""; for (let i = 0; i < cnt - 1; i++) s += String.fromCharCode(v.getUint8(o + i)); return s; };
-    const ifd = (o, cb) => { const n = g16(o); for (let i = 0; i < n; i++) { const e = o + 2 + i * 12; cb(g16(e), g32(e + 4), e + 8); } };
-    let dt = null, orig = null, exif = null;
-    ifd(t + g32(t + 4), (tag, cnt, vo) => { if (tag === 0x0132) dt = str(vo, cnt); if (tag === 0x8769) exif = g32(vo); });
-    if (exif) ifd(t + exif, (tag, cnt, vo) => { if (tag === 0x9003) orig = str(vo, cnt); });
-    const r = orig || dt; return r && /^\d{4}:/.test(r) ? r : null;
-  }
-
-  /* ------------------------------------------------------------------
      Validation
   ------------------------------------------------------------------ */
   const validators = {
@@ -935,26 +763,12 @@
       ["firstName", "lastName", "street", "city"].forEach(id => mark(id, !!$("#" + id).value.trim()));
       mark("email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(i.email));
       mark("phone", i.phone.replace(/\D/g, "").length === 10);
-      mark("phoneMake", !!i.phoneMake);
-      mark("carrier", !!$("#carrier").value);
-      if ($("#carrier").value === "Other") mark("carrierOther", !!$("#carrierOther").value.trim());
-      mark("ssn4", /^\d{4}$/.test(i.ssnLast4));
-      mark("citizenship", !!i.citizenship);
       mark("state", !!i.state);
       mark("zip", /^\d{5}(-\d{4})?$/.test(i.zip));
       mark("title", !!i.title);
       if (st.type === "C2C") mark("llc", !!i.businessName);
-      let dobOk = !!i.dob;
-      if (dobOk) { const a = ageOn(i.dob); dobOk = a >= (S.minimumAge || 18) && a < 100; $("#dobErr").textContent = a < (S.minimumAge || 18) ? `You must be at least ${S.minimumAge || 18}` : "Check the date"; }
-      else $("#dobErr").textContent = "Required";
-      mark("dob", dobOk);
       if (bad) { bad.scrollIntoView({ behavior: "smooth", block: "center" }); return "Please fix the highlighted fields"; }
       st.signedBlobs = null; return true;
-    },
-    license() {
-      if (!st.slots.dlFront) return "Add a photo of the FRONT of your license";
-      if (!st.slots.dlBack) return "Add a photo of the BACK of your license";
-      return true;
     },
     w9() {
       if (w9.mode === "upload") return st.slots.w9Upload ? true : "Upload your completed W-9";
@@ -968,18 +782,11 @@
       if (!$("#esignConsent").checked) return "Agree to sign electronically to continue";
       const un = st.docs.find(d => !d.signedAt);
       return un ? `Please read and sign the ${un.key}` : true;
-    },
-    photo() {
-      if (!crop.img) return "Add your badge photo";
-      runQc();
-      const blk = st.photo.qc.find(q => q.block); if (blk) return blk.t;
-      if ($$(".photoAtt").some(c => !c.checked)) return "Confirm both statements about your photo";
-      return true;
     }
   };
 
   /* ------------------------------------------------------------------
-     Step 7 — Review, packet build, submit
+     Last step — Review, packet build, submit
   ------------------------------------------------------------------ */
   function setupReview() {
     $("#finalAtt").addEventListener("change", e => { e.target.closest(".check").classList.toggle("on", e.target.checked); updateSubmit(); });
@@ -997,26 +804,22 @@
   async function buildPacket(level) {
     const i = st.info, base = `${TP.slug(i.lastName)}_${TP.slug(i.firstName)}_${st.refId}`;
     // rebuild compressed uploads at this level
-    for (const k of ["dlFront", "dlBack", "w9Upload", "coi", "autoDec"]) {
+    for (const k of ["w9Upload", "coi", "autoDec"]) {
       const sl = st.slots[k]; if (!sl) continue;
       if (sl.level !== level) { sl.level = level; await buildSlot(sl); }
     }
-    const photo = await buildPhotoBlob(level);
     if (!st.signedBlobs) {
       st.signedBlobs = {};
       for (const d of st.docs) st.signedBlobs[d.key] = await buildSignedPdf(d, st.refId);
     }
     const files = [];
     const add = (field, blob, suffix, ext) => files.push({ field, blob, name: `${base}_${suffix}.${ext}` });
-    add("dl_front", st.slots.dlFront.blob, "DL_Front", st.slots.dlFront.ext);
-    add("dl_back", st.slots.dlBack.blob, "DL_Back", st.slots.dlBack.ext);
     if (w9.mode === "fill") add("w9", await buildW9Pdf(st.refId), "W9", "pdf");
     else add("w9", st.slots.w9Upload.blob, "W9", st.slots.w9Upload.ext);
     if (st.slots.coi) add("coi", st.slots.coi.blob, "COI", st.slots.coi.ext);
     if (st.slots.autoDec) add("auto_dec", st.slots.autoDec.blob, "Auto_Dec_Page", st.slots.autoDec.ext);
     add("signed_msa", st.signedBlobs.MSA, `MSA_${String(st.msa.number).replace(/[^\w.-]/g, "")}_Signed`, "pdf");
     add("signed_sow", st.signedBlobs.SOW, `SOW_${String(st.sow.number).replace(/[^\w.-]/g, "")}_Signed`, "pdf");
-    add("badge_photo", photo, "Badge_Photo", "jpg");
 
     const coiCfg = (R.coi || {})[st.type] || { checklist: [] };
     const record = {
@@ -1033,8 +836,7 @@
       inviteCreated: st.invite.d || "",
       candidate: {
         firstName: i.firstName, middleName: i.middleName, lastName: i.lastName, fullName: i.fullName,
-        email: i.email, phone: i.phone, phoneType: i.phoneMake, carrier: i.carrier,
-        dateOfBirth: i.dob, ssnLast4: i.ssnLast4, citizenship: i.citizenship,
+        email: i.email, phone: i.phone,
         address: { street: i.street, unit: i.unit, city: i.city, state: i.state, zip: i.zip },
         businessName: i.businessName, title: i.title, contractName: i.contractName
       },
@@ -1046,7 +848,6 @@
       w9: (() => { const d = readW9(); return w9.mode === "fill"
         ? { method: "Filled in portal (IRS Form W-9 Rev. March 2024)", line1Name: d.name, line2Business: d.biz, taxClassification: (W9_CLASSES.find(c => c.v === d.cls) || {}).label + (d.cls === "6" ? " (" + d.llc + ")" : d.cls === "7" ? " (" + d.other + ")" : ""), tinType: d.tinType, tinLast4: d.tin.slice(-4), backupWithholding: d.backup, foreignPartners: d.foreign, exemptPayeeCode: d.exempt, fatcaCode: d.fatca }
         : { method: "Uploaded by candidate" }; })(),
-      badgePhoto: { exifDate: st.photo.exifDate, autoChecks: st.photo.qc.map(q => q.s.toUpperCase() + ": " + q.t), attestedCurrentAndUnused: true },
       signature: { method: st.signature.mode },
       files: files.map(f => ({ field: f.field, name: f.name, bytes: f.blob.size })),
       userAgent: navigator.userAgent
@@ -1090,21 +891,19 @@
       return `<a class="thumb" href="${url}" target="_blank" rel="noopener"><div class="box">${isImg ? `<img src="${url}" alt="">` : "PDF"}</div>${label}</a>`;
     };
     const f = k => pk.files.find(x => x.field === k);
-    let docs = thumb("License front", f("dl_front").blob, true) + thumb("License back", f("dl_back").blob, true) + thumb("W-9", f("w9").blob, false);
+    let docs = thumb("W-9", f("w9").blob, false);
     if (f("coi")) docs += thumb("COI", f("coi").blob, false);
     if (f("auto_dec")) docs += thumb("Auto dec page", f("auto_dec").blob, false);
-    docs += thumb("Badge photo", f("badge_photo").blob, true);
     const signed = thumb("Signed MSA", f("signed_msa").blob, false) + thumb("Signed SOW", f("signed_sow").blob, false);
 
     $("#reviewBody").innerHTML =
       sec("Agreement", 0, dl([["Contract type", TP.typeLabel(st.type)], ["Customer / SOW", st.sow.label], ["Issued to", i.contractName], ["Recruiter", st.invite.r]])) +
-      sec("Basic information", 1, dl([["Legal name", i.fullName], ["Email", i.email], ["Phone", i.phone], ["Phone type / carrier", i.phoneMake + " / " + i.carrier],
-        ["Date of birth", i.dob ? new Date(i.dob + "T00:00:00").toLocaleDateString() : ""], ["SSN", "•••-••-" + i.ssnLast4], ["Citizenship", i.citizenship],
+      sec("Basic information", 1, dl([["Legal name", i.fullName], ["Email", i.email], ["Phone", i.phone],
         ["Address", [i.street, i.unit, i.city + ", " + i.state + " " + i.zip].filter(Boolean).join(", ")], [st.type === "C2C" ? "Company" : "LLC", i.businessName || "None"], ["Title", i.title]])) +
       sec("Documents", 2, `<div class="thumbs">${docs}</div>${st.coiLater ? '<div class="callout warn small" style="margin:0 14px 12px"><span class="ico">!</span><div>COI pending — your agent will email it.</div></div>' : ""}`) +
       sec("Signed agreements", 5, `<div class="thumbs">${signed}</div><div class="small muted" style="padding:0 14px 10px">Tap to preview the signed copies.</div>`);
     $$("#reviewBody [data-goto]").forEach(b => b.addEventListener("click", () => {
-      const map = { 0: "welcome", 1: "info", 2: "license", 5: "contracts" }, name = map[b.dataset.goto];
+      const map = { 0: "welcome", 1: "info", 2: "coi", 5: "contracts" }, name = map[b.dataset.goto];
       go(steps.findIndex(s => s.dataset.step === name));
     }));
     const pct = Math.min(100, pk.total / max * 100);
@@ -1145,7 +944,7 @@
       fd.append("subject", subject);
       fd.append("from_name", (S.companyName || "Triage Partners") + " Onboarding Portal");
       fd.append("botcheck", "");
-      // Only non-sensitive fields go in the email body. DOB / SSN-4 are only inside the attached JSON.
+      // Only non-sensitive fields go in the email body.
       fd.append("Reference ID", st.refId);
       fd.append("Candidate", i.fullName);
       fd.append("Contract name", i.contractName);
@@ -1156,8 +955,8 @@
       fd.append("Recruiter", st.invite.r || "");
       fd.append("Recruiter email", st.invite.re || "");
       fd.append("Documents", pk.files.slice(1).map(f => `${f.name.slice(f.name.indexOf(st.refId) + st.refId.length + 1)} (${TP.fmtBytes(f.blob.size)})`).join(", ") + (mode === "pro" ? "" : "  [demo: not uploaded]"));
-      // Machine-readable copy for Power Automate (no DOB / SSN-4 — those only travel inside the Pro attachment)
-      const safe = JSON.parse(JSON.stringify(pk.record)); safe.candidate.dateOfBirth = "(in attachment)"; safe.candidate.ssnLast4 = "(in attachment)"; safe.plan = mode;
+      // Machine-readable copy for Power Automate
+      const safe = JSON.parse(JSON.stringify(pk.record)); safe.plan = mode;
       fd.append("Automation data", "TPDATA:" + TP.b64(JSON.stringify(safe)) + ":TPEND");
       if (mode !== "pro") { /* free plan: no attachments */ }
       else if (S.attachmentMode === "zip") {

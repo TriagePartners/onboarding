@@ -130,6 +130,7 @@ base64ToString(substring(outputs('Body'), outputs('Start'), sub(indexOf(outputs(
 ### 4. Parse JSON → rename **Record**
 - Content: `outputs('Record_Text')`
 - Schema: click **Use sample payload to generate schema** → open `https://triagepartners.github.io/onboarding/sample-submission.json` in a new tab → Ctrl+A, Ctrl+C → paste → **Done**.
+- **Whenever the portal's fields change** (for example, when DOB, SSN-4, citizenship, phone type/carrier, license and badge photo were removed in Dec 2026), redo this: open **Record**, generate the schema again from the updated sample, and **Save**. A schema built from the old sample expects fields the portal no longer sends, and the run fails at this step.
 
 ### 5. SharePoint → Create item
 Site: your site · List: **Onboarding Tracker**. Fill each field with these expressions:
@@ -173,13 +174,13 @@ Log in at web3forms.com → upgrade the key to **Pro**.
 
 ### E3. Turn on documents
 In `settings.js` change `plan: "free",` to `plan: "pro",` → Commit.
-Submit a test. The email now has 9 attachments: `…_submission.json`, `DL_Front`, `DL_Back`, `W9`, `COI`, (`Auto_Dec_Page`), `MSA_…_Signed`, `SOW_…_Signed`, `Badge_Photo`.
+Submit a test. The email now has 5–6 attachments: `…_submission.json`, `W9`, `COI`, (`Auto_Dec_Page`), `MSA_…_Signed`, `SOW_…_Signed`.
 > If only one attachment arrives, or you get download links instead, set `attachmentMode: "zip"` in `settings.js` and see "ZIP variant" below.
 
 ### E4. Where the documents go
 Use the existing **1099 Contractor Files** channel folder, so packets show up in Teams next to the 2023–2026 folders.
 - In Teams, that's the channel's **Shared/Files** tab. In SharePoint, it's site **1099Contractors** → **Documents** → **1099 Contractor Files**.
-- Everyone in the 1099 Contractors team can see that folder. Confirm with IT/CFO that it's the right audience for license and W-9 files.
+- Everyone in the 1099 Contractors team can see that folder. Confirm with IT/CFO that it's the right audience for W-9 files.
 
 ### E5. Add to the flow
 1. Change the trigger to the **shared mailbox** version (E1).
@@ -202,14 +203,14 @@ Use the existing **1099 Contractor Files** channel folder, so packets show up in
 **ZIP variant:** replace step 3 with *Create file* (the single .zip) → **SharePoint → Extract folder** into `Folder_Path`.
 
 ### E6. Sign-off before going live
-- **IT/CFO:** the packet (license images, W-9, DOB/SSN-4 in the JSON file) passes through Web3Forms and email before SharePoint. DOB and SSN-4 are kept out of the email body.
+- **IT/CFO:** the packet (W-9 and signed agreements) passes through Web3Forms and email before SharePoint.
 - **Legal/CFO:** the e-signature method. It uses an E-SIGN consent checkbox, read-to-end tracking, and a drawn or typed signature placed on the signature line, plus a signature-record page with timestamps and the document's fingerprint (SHA-256).
 
 ---
 
 ## Everyday use
 
-**Recruiters:** bookmark the recruiter page → 1099 or C2C → customer (the two PDFs that will be sent are shown) → candidate name/email → **Create onboarding link** → copy the link, or use *Open email to candidate* / *Copy text-message version*. Optional: list recruiters in `settings.js → recruiters` for a dropdown.
+**Recruiters:** bookmark the recruiter page → 1099 or C2C → customer (the two PDFs that will be sent are shown) → candidate name/email → pick your name (or **Someone else…** and type a name and email) → **Create onboarding link** → **Email candidate** (opens a new email; click in the body and press Ctrl+V to paste the version with the red button) or *Copy text-message version*. The dropdown comes from `settings.js → recruiters`.
 
 **Updating a contract:**
 1. In Word: **File → Save As → PDF**.
@@ -220,5 +221,5 @@ Use the existing **1099 Contractor Files** channel folder, so packets show up in
 - SOW that needs a different MSA (e.g. SWC-1 → M104): add the MSA under `msa`, then `msa: "<key>"` on the SOW line.
 
 **Other files you can edit in GitHub:**
-- `requirements.js`: COI checklists, photo rules, license tips, phone/carrier lists.
+- `requirements.js`: COI checklists.
 - `settings.js`: support email, link expiry (30 days), allow COI later, logo.

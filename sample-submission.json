@@ -34,11 +34,6 @@
     "fullName": "John Testman",
     "email": "john@example.com",
     "phone": "(813) 555-1234",
-    "phoneType": "iPhone",
-    "carrier": "Verizon",
-    "dateOfBirth": "(in attachment)",
-    "ssnLast4": "(in attachment)",
-    "citizenship": "United States",
     "address": {
       "street": "100 Main St",
       "unit": "",
@@ -80,29 +75,10 @@
       }
     ]
   },
-  "badgePhoto": {
-    "exifDate": "2026:11:28 10:15:00",
-    "autoChecks": [
-      "OK: Photo taken 2026-11-28",
-      "OK: Image quality is good",
-      "OK: Background looks solid and light"
-    ],
-    "attestedCurrentAndUnused": true
-  },
   "signature": {
     "method": "type"
   },
   "files": [
-    {
-      "field": "dl_front",
-      "name": "Testman_John_TP-261201-X2DP_DL_Front.jpg",
-      "bytes": 21274
-    },
-    {
-      "field": "dl_back",
-      "name": "Testman_John_TP-261201-X2DP_DL_Back.jpg",
-      "bytes": 21241
-    },
     {
       "field": "w9",
       "name": "Testman_John_TP-261201-X2DP_W9.pdf",
@@ -122,11 +98,6 @@
       "field": "signed_sow",
       "name": "Testman_John_TP-261201-X2DP_SOW_S-202.1_Signed.pdf",
       "bytes": 247380
-    },
-    {
-      "field": "badge_photo",
-      "name": "Testman_John_TP-261201-X2DP_Badge_Photo.jpg",
-      "bytes": 18592
     }
   ],
   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",

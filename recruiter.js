@@ -8,15 +8,20 @@
   function init() {
     if (S.logo) $("#logo").src = S.logo;
     $$("#typeRow .choice").forEach(b => b.addEventListener("click", () => pickType(b.dataset.type)));
+    $("#rn").value = store.get("tp_rn"); $("#re").value = store.get("tp_re");
     if ((S.recruiters || []).length) {
-      $("#rnWrap").classList.add("hidden"); $("#reWrap").classList.add("hidden"); $("#rselWrap").classList.remove("hidden");
-      $("#rsel").innerHTML = '<option value="">Select your name…</option>' + S.recruiters.map((r, i) => `<option value="${i}">${esc(r.name)}</option>`).join("");
+      $("#rselWrap").classList.remove("hidden");
+      $("#rsel").innerHTML = '<option value="">Select your name…</option>' + S.recruiters.map((r, i) => `<option value="${i}">${esc(r.name)}</option>`).join("") +
+        '<option value="other">Someone else…</option>';
       $("#rsel").value = store.get("tp_rsel");
-    } else { $("#rn").value = store.get("tp_rn"); $("#re").value = store.get("tp_re"); }
+      $("#rsel").addEventListener("change", showOther);
+      showOther();
+    }
     $("#gen").addEventListener("click", generate);
     $("#copy").addEventListener("click", () => copy($("#link").value, "Link copied"));
     $("#copyText").addEventListener("click", () => copy(smsText(), "Text message copied"));
-    $("#copyEmail").addEventListener("click", copyHtml);
+    $("#copyEmail").addEventListener("click", () => copyHtml());
+    $("#emailCand").addEventListener("click", emailCandidate);
   }
 
   function pickType(t) {
@@ -39,17 +44,27 @@
     $("#whoCard").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  /* Dropdown in use and a listed name picked -> hide the name/email boxes.
+     No dropdown, or "Someone else…" picked -> show them. */
+  const useList = () => (S.recruiters || []).length && $("#rsel").value !== "other";
+  function showOther() {
+    const typed = !useList();
+    $("#rnWrap").classList.toggle("hidden", !typed); $("#reWrap").classList.toggle("hidden", !typed);
+    if (typed && (S.recruiters || []).length && $("#rsel").value === "other") $("#rn").focus();
+  }
   function recruiter() {
-    if ((S.recruiters || []).length) { const r = S.recruiters[+$("#rsel").value]; return r || { name: "", email: "" }; }
+    if (useList()) { const r = $("#rsel").value === "" ? null : S.recruiters[+$("#rsel").value]; return r || { name: "", email: "" }; }
     return { name: $("#rn").value.trim(), email: $("#re").value.trim() };
   }
 
   function generate() {
     const r = recruiter();
-    if (!r.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) return TP.toast("Enter your name and work email");
-    if ((S.recruiters || []).length) store.set("tp_rsel", $("#rsel").value); else { store.set("tp_rn", r.name); store.set("tp_re", r.email); }
+    if (useList() && !r.name) return TP.toast("Pick your name from the Recruiter list");
+    if (!r.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) return TP.toast("Enter the recruiter's name and work email");
+    if ((S.recruiters || []).length) store.set("tp_rsel", $("#rsel").value);
+    if (!useList()) { store.set("tp_rn", r.name); store.set("tp_re", r.email); }
     const sow = TP.findSow(sowId), d = new Date(), p2 = n => String(n).padStart(2, "0");
-    const listed = (S.recruiters || []).some(x => x.email === r.email);
+    const listed = (S.recruiters || []).some(x => x.email.toLowerCase() === r.email.toLowerCase());
     const rc = listed ? TP.recruiterCode(r) : "";
     const first = $("#cf").value.trim(), email = $("#ce").value.trim();
     let qs = "?c=" + [sow.code || sow.id, rc, String(d.getFullYear()).slice(2) + p2(d.getMonth() + 1) + p2(d.getDate())].join(".");
@@ -61,17 +76,15 @@
     lastLink = { url, first, email, r, sow };
     const body = plainEmail();
     $("#emailBody").value = body;
-    $("#mailto").href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Your Triage Partners onboarding link")}&body=${encodeURIComponent(body)}`;
-    $("#expiryNote").textContent = (S.linkExpiryDays ? `This link expires in ${S.linkExpiryDays} days.` : "") + (listed ? "" : "  Tip: add your name to the recruiters list in settings.js to make links even shorter.");
+    $("#expiryNote").textContent = (S.linkExpiryDays ? `This link expires in ${S.linkExpiryDays} days.` : "") + (listed ? "" : "  Links for someone not on the recruiter list are longer because the name and email ride along in the link. The email button hides it either way.");
     $("#outCard").classList.remove("hidden");
     $("#outCard").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   let lastLink = null;
   function needs() {
     const m = TP.msaFor(lastLink.sow).number, s = lastLink.sow.number;
-    return ["Your driver's license (front and back)", "Your Certificate of Insurance (COI). The portal shows exactly what it needs to include",
-      `A few minutes to review and sign your agreements (${m} MSA and ${s} SOW)`, "Your SSN or EIN for the W-9 (the portal fills out the form for you)",
-      "A current badge photo (you can take it in the portal)"];
+    return ["Your Certificate of Insurance (COI). The portal shows exactly what it needs to include",
+      `A few minutes to review and sign your agreements (${m} MSA and ${s} SOW)`, "Your SSN or EIN for the W-9 (the portal fills out the form for you)"];
   }
   function plainEmail() {
     const L = lastLink;
@@ -101,20 +114,29 @@ ${L.r.name}`;
 <ul style="margin-top:0">${needs().map(n => `<li>${e(n)}</li>`).join("")}</ul>
 <p>Reply here or call me if you have any questions.</p>
 <p>Thanks,<br>${e(L.r.name)}</p>
-<p style="font-size:11px;color:#888">Button not working? Copy this link into your browser: ${e(L.url)}</p>
+<p style="font-size:11px;color:#888">Button not working? <a href="${e(L.url)}" style="color:#888">Open your onboarding page here</a>.</p>
 </div>`;
   }
-  async function copyHtml() {
+  async function copyHtml(msg) {
     if (!lastLink) return;
     const html = htmlEmail(), text = plainEmail();
+    msg = msg || "Email copied. Paste it into a new Outlook message";
     try {
       await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
-      TP.toast("Email copied. Paste it into a new Outlook message");
     } catch (e) {
       const div = document.createElement("div"); div.contentEditable = "true"; div.innerHTML = html; div.style.position = "fixed"; div.style.left = "-9999px";
       document.body.appendChild(div); const rg = document.createRange(); rg.selectNodeContents(div); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg);
-      document.execCommand("copy"); sel.removeAllRanges(); div.remove(); TP.toast("Email copied. Paste it into a new Outlook message");
+      document.execCommand("copy"); sel.removeAllRanges(); div.remove();
     }
+    TP.toast(msg);
+  }
+  /* A mailto: link can only carry plain text, which is why the link used to show up raw.
+     So: copy the button version first, then open a new email with just the To and Subject filled in. */
+  async function emailCandidate() {
+    if (!lastLink) return;
+    await copyHtml("Email copied. Click in the message body and press Ctrl+V");
+    const to = encodeURIComponent(lastLink.email || ""), subj = encodeURIComponent("Your Triage Partners onboarding link");
+    location.href = `mailto:${to}?subject=${subj}`;
   }
   function smsText() {
     const f = $("#cf").value.trim();

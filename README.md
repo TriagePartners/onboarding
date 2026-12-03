@@ -3,15 +3,15 @@
 A branded, mobile-friendly onboarding site for new 1099 and C2C contractors.
 
 **Recruiters** open `recruiter.html`, pick **1099 / C2C** and the **customer**, and get a link.
-**Candidates** open that link and walk through 7 steps:
+**Candidates** open that link and walk through 5 steps:
 
-1. Basic info (name, contact, phone type & carrier, DOB, last 4 SSN, address, citizenship, LLC/company)
-2. Driver's license — front & back photos
-3. W-9 — download the IRS form, upload the completed copy (photos of the pages get merged into one PDF)
-4. Certificate of Insurance — annotated example + checklist for their contract type, upload
-5. Review & e-sign the **correct MSA and SOW only** (signature is stamped on the signature line + a signature-record page is added)
-6. Badge photo — do/don't examples, camera capture, crop-to-frame, automatic checks (photo date, resolution, background)
-7. Review & submit
+1. Basic info (name, email, phone, address, LLC/company)
+2. Certificate of Insurance — annotated example + checklist for their contract type, upload
+3. Review & e-sign the **correct MSA and SOW only** (signature is stamped on the signature line + a signature-record page is added)
+4. W-9 — fill it out in the portal (we build the official IRS PDF) or upload a completed one
+5. Review & submit
+
+Driver's license, badge photo, DOB, SSN-4, citizenship and phone type/carrier are collected outside the portal.
 
 On submit the packet goes **browser → Web3Forms → onboarding inbox → Power Automate → SharePoint**.
 Nothing is stored in GitHub.
@@ -20,8 +20,8 @@ Nothing is stored in GitHub.
 |---|---|
 | Step-by-step setup (free demo first, then the Pro upgrade) | **[SETUP.md](SETUP.md)** |
 | Update an MSA/SOW, add a customer, retire a SOW | `contracts.js` + upload the PDF |
-| Change COI checklists, photo rules, license tips, dropdowns | `requirements.js` |
-| Web3Forms key, support email, link expiry, logo | `settings.js` |
+| Change COI checklists | `requirements.js` |
+| Web3Forms key, support email, link expiry, logo, recruiter list | `settings.js` |
 
 Three modes, set in `settings.js`:
 

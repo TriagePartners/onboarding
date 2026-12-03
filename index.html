@@ -23,7 +23,7 @@
   </div>
   <div class="eyebrow" id="heroEyebrow">Contractor Onboarding</div>
   <h1 id="portalTitle">Contractor Onboarding</h1>
-  <p id="heroSub">Complete your onboarding packet in about 15 minutes: basic info, license, insurance, agreements, W-9 and badge photo.</p>
+  <p id="heroSub">Complete your onboarding packet in about 15 minutes: basic info, insurance, agreements and W-9.</p>
 </div><div class="progress-wrap"><div class="progress-bar" id="progress"></div></div></header>
 
 <!-- ============ invalid / expired link ============ -->
@@ -49,12 +49,10 @@
         <div style="margin-bottom:18px"><span class="pill dark" id="welcomeType"></span> <span class="pill" id="welcomeCustomer"></span></div>
         <h3>Have these ready</h3>
         <div class="checklist-grid">
-          <div class="need"><span class="n-ico">&#128100;</span><div><b>Basic info</b><br><span class="small muted">Contact, address, DOB, last 4 of SSN</span></div></div>
-          <div class="need"><span class="n-ico">&#129706;</span><div><b>Driver's license</b><br><span class="small muted">Photos of front &amp; back</span></div></div>
+          <div class="need"><span class="n-ico">&#128100;</span><div><b>Basic info</b><br><span class="small muted">Contact info &amp; home address</span></div></div>
           <div class="need"><span class="n-ico">&#128196;</span><div><b>W-9 info</b><br><span class="small muted">Your SSN or EIN &mdash; we fill out the form</span></div></div>
           <div class="need"><span class="n-ico">&#128737;</span><div><b>Certificate of Insurance</b><br><span class="small muted">From your insurance agent</span></div></div>
           <div class="need"><span class="n-ico">&#9997;</span><div><b>Sign agreements</b><br><span class="small muted" id="needContracts">MSA &amp; SOW</span></div></div>
-          <div class="need"><span class="n-ico">&#128247;</span><div><b>Badge photo</b><br><span class="small muted">Take one with your phone</span></div></div>
         </div>
         <div class="callout info"><span class="ico">&#128274;</span><div>Your information is used only for onboarding, customer credentialing and payment setup. Stay on this page until you've submitted. For your security, nothing is saved if you close it.</div></div>
         <div class="nav"><span class="small muted" id="recruiterLine"></span><button class="btn btn-primary" data-next>Get started &rarr;</button></div>
@@ -66,7 +64,7 @@
       <div class="card">
         <div class="step-kicker">Step 1</div>
         <h2>Basic information</h2>
-        <p class="muted">Enter your legal name exactly as it appears on your driver's license.</p>
+        <p class="muted">Enter your full legal name.</p>
         <form id="infoForm" class="grid" novalidate autocomplete="on">
           <div class="section-title">Name &amp; contact</div>
           <div class="field c2"><label for="firstName">Legal first name <span class="req">*</span></label><input type="text" id="firstName" autocomplete="given-name" required><div class="err">Required</div></div>
@@ -74,16 +72,6 @@
           <div class="field c2"><label for="lastName">Legal last name <span class="req">*</span></label><input type="text" id="lastName" autocomplete="family-name" required><div class="err">Required</div></div>
           <div class="field c3"><label for="email">Email <span class="req">*</span></label><input type="email" id="email" autocomplete="email" required><div class="err">Enter a valid email</div></div>
           <div class="field c3"><label for="phone">Mobile phone <span class="req">*</span></label><input type="tel" id="phone" autocomplete="tel" placeholder="(555) 555-5555" required><div class="err">Enter a 10-digit phone number</div></div>
-          <div class="field c3"><label for="phoneMake">Phone type <span class="req">*</span></label><select id="phoneMake" required></select><div class="err">Required</div><div class="hint">Some customer apps only run on certain phones.</div></div>
-          <div class="field c3"><label for="carrier">Wireless carrier <span class="req">*</span></label><select id="carrier" required></select><div class="err">Required</div></div>
-          <div class="field c3 hidden" id="carrierOtherWrap"><label for="carrierOther">Carrier name <span class="req">*</span></label><input type="text" id="carrierOther"><div class="err">Required</div></div>
-
-          <div class="section-title">Identity</div>
-          <div class="field c2"><label for="dob">Date of birth <span class="req">*</span></label><input type="date" id="dob" required><div class="err" id="dobErr">Required</div></div>
-          <div class="field c2"><label for="ssn4">Last 4 of SSN <span class="req">*</span></label>
-            <div class="input-group"><input type="password" id="ssn4" inputmode="numeric" maxlength="4" autocomplete="off" required><button type="button" id="ssnToggle">Show</button></div>
-            <div class="err">Enter 4 digits</div><div class="hint">Used for background checks &amp; customer credentials.</div></div>
-          <div class="field c2"><label for="citizenship">Country of citizenship <span class="req">*</span></label><select id="citizenship" required></select><div class="err">Required</div></div>
 
           <div class="section-title">Home address</div>
           <div class="field c4"><label for="street">Street address <span class="req">*</span></label><input type="text" id="street" autocomplete="address-line1" required><div class="err">Required</div></div>
@@ -102,34 +90,10 @@
       </div>
     </section>
 
-    <!-- ============ STEP 2: Driver's license ============ -->
-    <section class="step hidden" data-step="license" data-label="Driver's license">
-      <div class="card">
-        <div class="step-kicker">Step 2</div>
-        <h2>Driver's license</h2>
-        <p class="muted">Take a clear photo of the <b>front and back</b> of your current driver's license.</p>
-        <div class="uploads">
-          <div class="drop" data-slot="dlFront" data-kind="image" data-capture="environment">
-            <div class="dl-frame">FRONT</div>
-            <div class="d-title">Front of license</div>
-            <div class="d-sub">JPG, PNG or HEIC photo</div>
-          </div>
-          <div class="drop" data-slot="dlBack" data-kind="image" data-capture="environment">
-            <div class="dl-frame">BACK</div>
-            <div class="d-title">Back of license</div>
-            <div class="d-sub">JPG, PNG or HEIC photo</div>
-          </div>
-        </div>
-        <h3 style="margin-top:20px">Tips for a good photo</h3>
-        <ul class="tips" id="dlTips"></ul>
-        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
-      </div>
-    </section>
-
-    <!-- ============ STEP 3: COI ============ -->
+    <!-- ============ STEP 2: COI ============ -->
     <section class="step hidden" data-step="coi" data-label="Insurance (COI)">
       <div class="card">
-        <div class="step-kicker">Step 3</div>
+        <div class="step-kicker">Step 2</div>
         <h2>Certificate of Insurance (COI)</h2>
         <p class="muted" id="coiIntro"></p>
         <div class="callout info small"><span class="ico">&#128161;</span><div><b>Easiest way:</b> send your insurance agent this page's example and the checklist. Agents issue COIs every day — they'll know exactly what to do. <a id="coiPdfLink" href="#" target="_blank" rel="noopener">Download example (PDF)</a></div></div>
@@ -158,10 +122,10 @@
       </div>
     </section>
 
-    <!-- ============ STEP 4: Contracts ============ -->
+    <!-- ============ STEP 3: Contracts ============ -->
     <section class="step hidden" data-step="contracts" data-label="Sign agreements">
       <div class="card">
-        <div class="step-kicker">Step 4</div>
+        <div class="step-kicker">Step 3</div>
         <h2>Review &amp; sign your agreements</h2>
         <p class="muted">Read each document all the way through, then sign. You'll be able to download signed copies when you finish.</p>
 
@@ -198,10 +162,10 @@
       </div>
     </section>
 
-    <!-- ============ STEP 5: W-9 ============ -->
+    <!-- ============ STEP 4: W-9 ============ -->
     <section class="step hidden" data-step="w9" data-label="W-9">
       <div class="card">
-        <div class="step-kicker">Step 5</div>
+        <div class="step-kicker">Step 4</div>
         <h2>W-9 tax form</h2>
         <p class="muted">We need a signed IRS Form W-9 to pay you and send your 1099. Answer the questions below and we'll fill out the official IRS form for you and sign it with the signature you just created.</p>
         <div class="choice-row" id="w9Mode" style="margin-bottom:18px">
@@ -274,57 +238,7 @@
       </div>
     </section>
 
-    <!-- ============ STEP 6: Badge photo ============ -->
-    <section class="step hidden" data-step="photo" data-label="Badge photo">
-      <div class="card">
-        <div class="step-kicker">Step 6</div>
-        <h2>Badge photo</h2>
-        <p class="muted">This photo goes on your customer ID badge. Customers see it when you arrive at their home, so make it a good one.</p>
-        <div class="photo-ex" id="photoExamples"></div>
-        <div class="rules" id="photoRules"></div>
-
-        <div id="photoPick" class="drop" style="min-height:150px">
-          <div class="d-title">Add your badge photo</div>
-          <div class="d-sub">Have someone take it for you if you can, about 3–4 feet away, at eye level.</div>
-          <div class="d-btns">
-            <button type="button" class="btn btn-primary btn-sm" id="photoTake">&#128247; Take photo</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="photoUpload">Upload from gallery</button>
-          </div>
-          <input type="file" id="photoInputCam" accept="image/*" capture="user" class="hidden">
-          <input type="file" id="photoInputGal" accept="image/*" class="hidden">
-        </div>
-
-        <div id="photoEdit" class="hidden">
-          <div class="cropper-wrap">
-            <div>
-              <div class="cropper" id="cropper">
-                <img id="cropImg" alt="">
-                <svg class="guide" viewBox="0 0 270 360" preserveAspectRatio="none">
-                  <defs><mask id="m"><rect width="270" height="360" fill="#fff"/><ellipse cx="135" cy="150" rx="78" ry="100" fill="#000"/></mask></defs>
-                  <rect width="270" height="360" fill="rgba(0,0,0,.35)" mask="url(#m)"/>
-                  <ellipse cx="135" cy="150" rx="78" ry="100" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>
-                  <line x1="0" y1="300" x2="270" y2="300" stroke="rgba(255,255,255,.6)" stroke-dasharray="4 4"/>
-                  <text x="135" y="318" fill="#fff" font-size="11" text-anchor="middle" font-family="Segoe UI,Arial">shoulders about here</text>
-                </svg>
-              </div>
-              <div class="zoomrow"><span class="small">&minus;</span><input type="range" id="zoom" min="1" max="4" step="0.01" value="1"><span class="small">+</span></div>
-              <p class="small muted" style="text-align:center;margin-top:6px">Drag to move &middot; slide to zoom. Fit your face in the oval.</p>
-            </div>
-            <div>
-              <h3>Automatic photo check</h3>
-              <ul class="qc" id="photoQc"></ul>
-              <h3 style="margin-top:14px">Confirm</h3>
-              <label class="check"><input type="checkbox" class="photoAtt"><span>This photo was taken <b id="thisYear"></b> and has <b>never</b> been used for a badge.</span></label>
-              <label class="check"><input type="checkbox" class="photoAtt"><span>I'm facing the camera, shoulders up, with no hat or sunglasses.</span></label>
-              <button type="button" class="btn btn-ghost btn-sm" id="photoRetake">Use a different photo</button>
-            </div>
-          </div>
-        </div>
-        <div class="nav"><button class="btn btn-ghost" data-prev>&larr; Back</button><button class="btn btn-primary" data-next>Continue &rarr;</button></div>
-      </div>
-    </section>
-
-    <!-- ============ STEP 7: Review ============ -->
+    <!-- ============ STEP 5: Review ============ -->
     <section class="step hidden" data-step="review" data-label="Review &amp; submit">
       <div class="card">
         <div class="step-kicker">Last step</div>
