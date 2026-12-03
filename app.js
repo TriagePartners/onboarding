@@ -48,7 +48,7 @@
     $("#foot").innerHTML = `${esc(S.companyName || "")} &middot; Questions? <a href="mailto:${esc(S.supportEmail)}">${esc(S.supportEmail)}</a>${S.supportPhone ? " &middot; " + esc(S.supportPhone) : ""}`;
 
     const params = new URLSearchParams(location.search);
-    const inv = params.get("i") ? TP.decodeInvite(params.get("i")) : null;
+    const inv = TP.parseInvite(params);
     const sow = inv ? TP.findSow(inv.s) : null;
     if (!inv || !sow || !TP.msaFor(sow)) return badLink();
     if (S.linkExpiryDays && inv.d) {

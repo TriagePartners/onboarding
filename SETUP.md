@@ -101,13 +101,20 @@ What the candidate sees in free mode: a small "Demo version" note. Everything wo
 
 Go to **make.powerautomate.com** → **Create** → **Automated cloud flow** → name it `Onboarding intake`.
 
-> **Tip:** after adding each action, click its **…** → **Rename** and use the name shown in **bold**, so the expressions below work as written. To enter an expression, click in the field → **fx** (or type `/` → *Insert expression*) → paste → **Add**.
-
 ### Trigger
-**For the demo (your own inbox):** *Office 365 Outlook* → **When a new email arrives (V3)**
-- Folder: Inbox · Include Attachments: **Yes** · Subject Filter: `TP Onboarding Submission`
+Use the **Office 365 Outlook** connector, *not* **Outlook.com**. Outlook.com is for personal accounts and won't find a work email. The icons look the same, so read the small connector name.
 
-*(For real use, swap to **When a new email arrives in a shared mailbox (V2)**, same settings, plus the mailbox address.)*
+- Search **shared mailbox** → **When a new email arrives in a shared mailbox (V2)** (Office 365 Outlook).
+- Sign in with **your own** work account. Shared mailboxes have no password; your account just needs **Full Access** to the mailbox (IT can grant it in the admin center).
+- **Original Mailbox Address:** `onboarding@triage-partners.com` · **Folder:** Inbox
+- Open **Advanced parameters** and add **Subject Filter** = `TP Onboarding Submission` and **Include Attachments** = Yes.
+
+*(Testing before IT grants access? Use **When a new email arrives (V3)** from Office 365 Outlook on your own inbox, and point a Web3Forms test key at your email.)*
+
+### How to add each action below
+1. Click the **⊕** under the last box → **Add an action** → search the action name → click it.
+2. Rename it right away: click its title at the top of the left panel, type the **exact** name shown (underscores included), and press Enter.
+3. To enter an expression: click in the field → click the **fx** icon (or type `/` → *Insert expression*) → paste → **Add**. A colored chip appears in the field.
 
 ### 1. Compose → rename **Body**
 `triggerOutputs()?['body/body']`
@@ -122,7 +129,7 @@ base64ToString(substring(outputs('Body'), outputs('Start'), sub(indexOf(outputs(
 
 ### 4. Parse JSON → rename **Record**
 - Content: `outputs('Record_Text')`
-- Schema: click **Use sample payload to generate schema** → paste everything from `sample-submission.json` (in the repo) → **Done**.
+- Schema: click **Use sample payload to generate schema** → open `https://triagepartners.github.io/onboarding/sample-submission.json` in a new tab → Ctrl+A, Ctrl+C → paste → **Done**.
 
 ### 5. SharePoint → Create item
 Site: your site · List: **Onboarding Tracker**. Fill each field with these expressions:
@@ -169,22 +176,24 @@ In `settings.js` change `plan: "free",` to `plan: "pro",` → Commit.
 Submit a test. The email now has 9 attachments: `…_submission.json`, `DL_Front`, `DL_Back`, `W9`, `COI`, (`Auto_Dec_Page`), `MSA_…_Signed`, `SOW_…_Signed`, `Badge_Photo`.
 > If only one attachment arrives, or you get download links instead, set `attachmentMode: "zip"` in `settings.js` and see "ZIP variant" below.
 
-### E4. Document library
-SharePoint site → **New → Document library** → name it `ContractorOnboarding` (no space; you can rename the display name later) → Library settings → Permissions → stop inheriting → Ops only. Optional: retention label (the MSA says executed agreements are kept for the term + 7 years).
+### E4. Where the documents go
+Use the existing **1099 Contractor Files** channel folder, so packets show up in Teams next to the 2023–2026 folders.
+- In Teams, that's the channel's **Shared/Files** tab. In SharePoint, it's site **1099Contractors** → **Documents** → **1099 Contractor Files**.
+- Everyone in the 1099 Contractors team can see that folder. Confirm with IT/CFO that it's the right audience for license and W-9 files.
 
 ### E5. Add to the flow
 1. Change the trigger to the **shared mailbox** version (E1).
 2. After **Record**, add **Compose → Folder_Path**:
    ```
-   concat('/ContractorOnboarding/', formatDateTime(utcNow(),'yyyy'), '/', body('Record')?['candidate']?['lastName'], ', ', body('Record')?['candidate']?['firstName'], ' - ', body('Record')?['workerType'], ' ', body('Record')?['customer'], ' - ', body('Record')?['referenceId'])
+   concat('/Shared Documents/1099 Contractor Files/', formatDateTime(utcNow(),'yyyy'), '/', body('Record')?['candidate']?['lastName'], ', ', body('Record')?['candidate']?['firstName'], ' - ', body('Record')?['workerType'], ' ', body('Record')?['customer'], ' - ', body('Record')?['referenceId'])
    ```
 3. Add **Apply to each** → input `triggerOutputs()?['body/attachments']` → inside it, **SharePoint → Create file**:
    - Folder Path: `outputs('Folder_Path')` (the folder is created automatically)
    - File Name: `items('Apply_to_each')?['name']`
    - File Content: `base64ToBinary(items('Apply_to_each')?['contentBytes'])`
-4. Add **Compose → Folder_Link** (replace TENANT and SITE with yours, copied from the library's address):
+4. Add **Compose → Folder_Link**:
    ```
-   concat('https://TENANT.sharepoint.com/sites/SITE/ContractorOnboarding/Forms/AllItems.aspx?id=', encodeUriComponent(concat('/sites/SITE', outputs('Folder_Path'))))
+   concat('https://triagepartnersinc.sharepoint.com/sites/1099Contractors/Shared%20Documents/Forms/AllItems.aspx?id=', encodeUriComponent(concat('/sites/1099Contractors', outputs('Folder_Path'))))
    ```
    Then map **Folder** in *Create item* to `outputs('Folder_Link')` and put the link in the recruiter email. **Don't attach the files to the email.**
 5. Last step: **Office 365 Outlook → Delete email (V2)**. Message Id: `triggerOutputs()?['body/id']`, plus the shared mailbox address. This keeps personal info from piling up in the inbox.

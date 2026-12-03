@@ -16,6 +16,7 @@
     $("#gen").addEventListener("click", generate);
     $("#copy").addEventListener("click", () => copy($("#link").value, "Link copied"));
     $("#copyText").addEventListener("click", () => copy(smsText(), "Text message copied"));
+    $("#copyEmail").addEventListener("click", copyHtml);
   }
 
   function pickType(t) {
@@ -47,34 +48,73 @@
     const r = recruiter();
     if (!r.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) return TP.toast("Enter your name and work email");
     if ((S.recruiters || []).length) store.set("tp_rsel", $("#rsel").value); else { store.set("tp_rn", r.name); store.set("tp_re", r.email); }
-    const inv = { v: 1, s: sowId, f: $("#cf").value.trim(), l: $("#cl").value.trim(), e: $("#ce").value.trim(), r: r.name, re: r.email, d: new Date().toISOString().slice(0, 10) };
-    Object.keys(inv).forEach(k => { if (inv[k] === "") delete inv[k]; });
+    const sow = TP.findSow(sowId), d = new Date(), p2 = n => String(n).padStart(2, "0");
+    const listed = (S.recruiters || []).some(x => x.email === r.email);
+    const rc = listed ? TP.recruiterCode(r) : "";
+    const first = $("#cf").value.trim(), email = $("#ce").value.trim();
+    let qs = "?c=" + [sow.code || sow.id, rc, String(d.getFullYear()).slice(2) + p2(d.getMonth() + 1) + p2(d.getDate())].join(".");
+    if (first) qs += "&n=" + encodeURIComponent(first);
+    if (!listed) qs += "&rn=" + encodeURIComponent(r.name) + "&re=" + encodeURIComponent(r.email);
     const base = location.href.replace(/recruiter\.html.*$/, "").replace(/[?#].*$/, "");
-    const url = base + "?i=" + TP.encodeInvite(inv);
+    const url = base + qs;
     $("#link").value = url; $("#open").href = url;
-    const first = inv.f || "there", sow = TP.findSow(sowId);
-    const body = `Hi ${first},
+    lastLink = { url, first, email, r, sow };
+    const body = plainEmail();
+    $("#emailBody").value = body;
+    $("#mailto").href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Your Triage Partners onboarding link")}&body=${encodeURIComponent(body)}`;
+    $("#expiryNote").textContent = (S.linkExpiryDays ? `This link expires in ${S.linkExpiryDays} days.` : "") + (listed ? "" : "  Tip: add your name to the recruiters list in settings.js to make links even shorter.");
+    $("#outCard").classList.remove("hidden");
+    $("#outCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  let lastLink = null;
+  function needs() {
+    const m = TP.msaFor(lastLink.sow).number, s = lastLink.sow.number;
+    return ["Your driver's license (front and back)", "Your Certificate of Insurance (COI). The portal shows exactly what it needs to include",
+      `A few minutes to review and sign your agreements (${m} MSA and ${s} SOW)`, "Your SSN or EIN for the W-9 (the portal fills out the form for you)",
+      "A current badge photo (you can take it in the portal)"];
+  }
+  function plainEmail() {
+    const L = lastLink;
+    return `Hi ${L.first || "there"},
 
 Welcome to Triage Partners! Please complete your onboarding packet using the secure link below. It takes about 15 minutes and works on your phone.
 
-${url}
+${L.url}
 
 You'll need:
- - Your driver's license (front and back)
- - A completed, signed IRS Form W-9
- - Your Certificate of Insurance (COI) - the portal shows exactly what it needs to include
- - A few minutes to review and sign your agreements (${TP.msaFor(sow).number} MSA and ${sow.number} SOW)
- - A current badge photo (you can take it in the portal)
+${needs().map(n => " - " + n).join("\n")}
 
 Reply here or call me if you have any questions.
 
 Thanks,
-${r.name}`;
-    $("#emailBody").value = body;
-    $("#mailto").href = `mailto:${encodeURIComponent(inv.e || "")}?subject=${encodeURIComponent("Your Triage Partners onboarding link")}&body=${encodeURIComponent(body)}`;
-    $("#expiryNote").textContent = S.linkExpiryDays ? `This link expires in ${S.linkExpiryDays} days.` : "";
-    $("#outCard").classList.remove("hidden");
-    $("#outCard").scrollIntoView({ behavior: "smooth", block: "start" });
+${L.r.name}`;
+  }
+  function htmlEmail() {
+    const L = lastLink, e = TP.esc;
+    return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222;line-height:1.5">
+<p>Hi ${e(L.first || "there")},</p>
+<p>Welcome to Triage Partners! Please complete your onboarding packet using the secure link below. It takes about 15 minutes and works on your phone.</p>
+<table role="presentation" cellspacing="0" cellpadding="0" style="margin:18px 0"><tr><td style="background:#F32735;border-radius:6px">
+<a href="${e(L.url)}" style="display:inline-block;padding:12px 26px;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none">Start my onboarding &rarr;</a>
+</td></tr></table>
+<p style="margin-bottom:4px">You'll need:</p>
+<ul style="margin-top:0">${needs().map(n => `<li>${e(n)}</li>`).join("")}</ul>
+<p>Reply here or call me if you have any questions.</p>
+<p>Thanks,<br>${e(L.r.name)}</p>
+<p style="font-size:11px;color:#888">Button not working? Copy this link into your browser: ${e(L.url)}</p>
+</div>`;
+  }
+  async function copyHtml() {
+    if (!lastLink) return;
+    const html = htmlEmail(), text = plainEmail();
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) })]);
+      TP.toast("Email copied. Paste it into a new Outlook message");
+    } catch (e) {
+      const div = document.createElement("div"); div.contentEditable = "true"; div.innerHTML = html; div.style.position = "fixed"; div.style.left = "-9999px";
+      document.body.appendChild(div); const rg = document.createRange(); rg.selectNodeContents(div); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+      document.execCommand("copy"); sel.removeAllRanges(); div.remove(); TP.toast("Email copied. Paste it into a new Outlook message");
+    }
   }
   function smsText() {
     const f = $("#cf").value.trim();

@@ -42,15 +42,14 @@
     <div class="step-kicker">3 &middot; Candidate</div>
     <h2>Who is it for?</h2>
     <div class="grid">
-      <div class="field c2"><label for="cf">Candidate first name</label><input type="text" id="cf"></div>
-      <div class="field c2"><label for="cl">Candidate last name</label><input type="text" id="cl"></div>
-      <div class="field c2"><label for="ce">Candidate email</label><input type="email" id="ce"></div>
+      <div class="field c3"><label for="cf">Candidate first name</label><input type="text" id="cf"></div>
+      <div class="field c3"><label for="ce">Candidate email</label><input type="email" id="ce"><div class="hint">Only used to address the email. It isn't put in the link.</div></div>
       <div class="section-title">You</div>
       <div class="field c3" id="rnWrap"><label for="rn">Recruiter name</label><input type="text" id="rn"></div>
       <div class="field c3" id="reWrap"><label for="re">Recruiter email</label><input type="email" id="re"></div>
       <div class="field c6 hidden" id="rselWrap"><label for="rsel">Recruiter</label><select id="rsel"></select></div>
     </div>
-    <p class="small muted" style="margin-top:10px">Candidate fields are optional. They pre-fill the form and personalize the welcome screen. Your email is included in the submission so the onboarding flow can notify you.</p>
+    <p class="small muted" style="margin-top:10px">Candidate fields are optional. The first name personalizes the welcome screen. Your email is included in the submission so the onboarding flow can notify you.</p>
     <div class="nav" style="justify-content:flex-end"><button class="btn btn-primary" id="gen">Create onboarding link</button></div>
   </div>
 
@@ -59,11 +58,13 @@
     <h2>Onboarding link ready</h2>
     <div class="linkbox"><input type="text" id="link" readonly><button class="btn btn-primary btn-sm" id="copy">Copy</button></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn btn-primary btn-sm" id="copyEmail">&#9993; Copy email (with button)</button>
       <a class="btn btn-ghost btn-sm" id="open" target="_blank" rel="noopener">Preview as candidate</a>
       <a class="btn btn-ghost btn-sm" id="mailto">&#9993; Open email to candidate</a>
       <button class="btn btn-ghost btn-sm" id="copyText">Copy text-message version</button>
     </div>
-    <h3 style="margin-top:18px">Email template</h3>
+    <p class="small muted" style="margin:10px 0 0"><b>Copy email (with button)</b>, then paste into a new Outlook message. The candidate sees a red <b>Start my onboarding</b> button instead of a link.</p>
+    <h3 style="margin-top:18px">Plain-text version</h3>
     <textarea id="emailBody"></textarea>
     <p class="small muted" id="expiryNote"></p>
   </div>

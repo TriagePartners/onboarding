@@ -24,6 +24,19 @@
        They are not secret — they only decide which documents the candidate sees. */
     encodeInvite(o) { return b64urlEncode(JSON.stringify(o)); },
     decodeInvite(s) { try { return JSON.parse(b64urlDecode(s)); } catch (e) { return null; } },
+    recruiterCode(r) { return (r.code || String(r.name || "").split(/\s+/).map(w => w[0]).join("")).toUpperCase(); },
+    /* Short links:  ?c=<SOW code>.<recruiter code>.<yymmdd>[&n=FirstName][&rn=Name&re=email]
+       Old long links (?i=...) still work. */
+    parseInvite(params) {
+      if (params.get("i")) return TP.decodeInvite(params.get("i"));
+      const c = params.get("c"); if (!c) return null;
+      const [code, rc, d] = c.split(".");
+      const sow = (C.sow || []).find(x => (x.code || "").toUpperCase() === String(code).toUpperCase() || x.id === code);
+      const rec = (S.recruiters || []).find(r => TP.recruiterCode(r) === String(rc || "").toUpperCase());
+      return { v: 2, s: sow ? sow.id : code, f: params.get("n") || "",
+        r: rec ? rec.name : (params.get("rn") || ""), re: rec ? rec.email : (params.get("re") || ""),
+        d: d && /^\d{6}$/.test(d) ? `20${d.slice(0, 2)}-${d.slice(2, 4)}-${d.slice(4, 6)}` : "" };
+    },
 
     findSow(id) { return (C.sow || []).find(x => x.id === id) || null; },
     msaFor(sow) {
