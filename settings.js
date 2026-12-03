@@ -47,6 +47,10 @@ window.TP_SETTINGS = {
   /* Recruiter page: list of recruiters for the dropdown (optional).
      Leave empty [] to let recruiters type their own name/email.        */
   recruiters: [
-    // { name: "Jane Smith", email: "jsmith@triage-partners.com" },
+    { name: "Vicki",    email: "VVarallo@triage-partners.com", code: "VV" },
+    { name: "Rachel",   email: "rverhagen@triage-partners.com", code: "RV" },
+    { name: "Justin",   email: "jaustin@triage-partners.com",   code: "JA" },
+    { name: "Valencia", email: "vstetler@triage-partners.com",  code: "VS" },
+    { name: "Tom", email: "tgrimm@triage-partners.com",  code: "TG" },
   ]
 };
