@@ -49,7 +49,7 @@
         <div style="margin-bottom:18px"><span class="pill dark" id="welcomeType"></span> <span class="pill" id="welcomeCustomer"></span></div>
         <h3>Have these ready</h3>
         <div class="checklist-grid">
-          <div class="need"><span class="n-ico">&#128100;</span><div><b>Basic info</b><br><span class="small muted">Contact info &amp; home address</span></div></div>
+          <div class="need"><span class="n-ico">&#128100;</span><div><b>Basic info</b><br><span class="small muted">Name &amp; contact info</span></div></div>
           <div class="need"><span class="n-ico">&#128196;</span><div><b>W-9 info</b><br><span class="small muted">Your SSN or EIN &mdash; we fill out the form</span></div></div>
           <div class="need"><span class="n-ico">&#128737;</span><div><b>Certificate of Insurance</b><br><span class="small muted">From your insurance agent</span></div></div>
           <div class="need"><span class="n-ico">&#9997;</span><div><b>Sign agreements</b><br><span class="small muted" id="needContracts">MSA &amp; SOW</span></div></div>
@@ -72,13 +72,6 @@
           <div class="field c2"><label for="lastName">Legal last name <span class="req">*</span></label><input type="text" id="lastName" autocomplete="family-name" required><div class="err">Required</div></div>
           <div class="field c3"><label for="email">Email <span class="req">*</span></label><input type="email" id="email" autocomplete="email" required><div class="err">Enter a valid email</div></div>
           <div class="field c3"><label for="phone">Mobile phone <span class="req">*</span></label><input type="tel" id="phone" autocomplete="tel" placeholder="(555) 555-5555" required><div class="err">Enter a 10-digit phone number</div></div>
-
-          <div class="section-title">Home address</div>
-          <div class="field c4"><label for="street">Street address <span class="req">*</span></label><input type="text" id="street" autocomplete="address-line1" required><div class="err">Required</div></div>
-          <div class="field c2"><label for="unit">Apt / Unit</label><input type="text" id="unit" autocomplete="address-line2"></div>
-          <div class="field c3"><label for="city">City <span class="req">*</span></label><input type="text" id="city" autocomplete="address-level2" required><div class="err">Required</div></div>
-          <div class="field c2"><label for="state">State <span class="req">*</span></label><select id="state" autocomplete="address-level1" required></select><div class="err">Required</div></div>
-          <div class="field c1"><label for="zip">ZIP <span class="req">*</span></label><input type="text" id="zip" inputmode="numeric" maxlength="10" autocomplete="postal-code" required><div class="err">5-digit ZIP</div></div>
 
           <div class="section-title" id="bizTitle">Business</div>
           <div class="field c4"><label for="llc" id="llcLabel">LLC / business name</label><input type="text" id="llc" autocomplete="organization"><div class="err">Required for company-to-company contracts</div>

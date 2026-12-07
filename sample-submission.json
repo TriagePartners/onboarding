@@ -1,7 +1,7 @@
 {
   "schema": "tp-onboarding-v1",
-  "referenceId": "TP-261207-FKMW",
-  "submittedAt": "2026-12-07T14:53:32.629Z",
+  "referenceId": "TP-261207-JHRA",
+  "submittedAt": "2026-12-07T15:42:29.378Z",
   "timezone": "UTC",
   "workerType": "1099",
   "customer": "Frontier",
@@ -10,7 +10,7 @@
     "number": "M-102.2",
     "file": "M102.2_Triage_1099_MSA.pdf",
     "sha256": "62140fcad320e9dea19d3ad0b94266b035753a0753ebf7882d8ef3e5593e1d51",
-    "signedAt": "2026-12-07T14:53:26.342Z",
+    "signedAt": "2026-12-07T15:42:23.081Z",
     "pagesViewed": 20
   },
   "sow": {
@@ -19,7 +19,7 @@
     "label": "Frontier \u2014 Installation & Repair",
     "file": "S202.1_Frontier_1099_SOW.pdf",
     "sha256": "8c03121dfecf6ff9a70e095c938186daff2cb84d8f2c080b00bf2e1215f107e2",
-    "signedAt": "2026-12-07T14:53:29.457Z",
+    "signedAt": "2026-12-07T15:42:26.196Z",
     "pagesViewed": 36
   },
   "recruiter": {
@@ -37,9 +37,10 @@
     "address": {
       "street": "100 Main St",
       "unit": "",
-      "city": "Tampa",
-      "state": "FL",
-      "zip": "33609"
+      "city": "Tampa, FL 33609",
+      "state": "",
+      "zip": "",
+      "source": "W-9"
     },
     "businessName": "",
     "title": "Independent Contractor",
@@ -47,6 +48,7 @@
   },
   "coi": {
     "status": "Attached (WC exemption)",
+    "autoDecPageAttached": false,
     "generalLiability": "Attached",
     "auto": "Same document as GL",
     "workersComp": "State exemption certificate attached",
@@ -96,28 +98,28 @@
   "files": [
     {
       "field": "w9",
-      "name": "Testman_John_TP-261207-FKMW_W9.pdf",
+      "name": "Testman_John_TP-261207-JHRA_W9.pdf",
       "bytes": 49606
     },
     {
       "field": "coi_gl",
-      "name": "Testman_John_TP-261207-FKMW_COI_GL.pdf",
+      "name": "Testman_John_TP-261207-JHRA_COI_GL.pdf",
       "bytes": 7451
     },
     {
       "field": "coi_wc",
-      "name": "Testman_John_TP-261207-FKMW_WC_Exemption_Cert.pdf",
+      "name": "Testman_John_TP-261207-JHRA_WC_Exemption_Cert.pdf",
       "bytes": 16971
     },
     {
       "field": "signed_msa",
-      "name": "Testman_John_TP-261207-FKMW_MSA_M-102.2_Signed.pdf",
+      "name": "Testman_John_TP-261207-JHRA_MSA_M-102.2_Signed.pdf",
       "bytes": 142917
     },
     {
       "field": "signed_sow",
-      "name": "Testman_John_TP-261207-FKMW_SOW_S-202.1_Signed.pdf",
-      "bytes": 251659
+      "name": "Testman_John_TP-261207-JHRA_SOW_S-202.1_Signed.pdf",
+      "bytes": 251658
     }
   ],
   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/142.0",
