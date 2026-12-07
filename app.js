@@ -138,7 +138,6 @@
     sel.innerHTML = `<option value="">${placeholder || "Select…"}</option>` + items.map(x => Array.isArray(x) ? `<option value="${esc(x[0])}">${esc(x[1])}</option>` : `<option>${esc(x)}</option>`).join("");
   }
   function setupInfo() {
-    fillSelect($("#state"), STATES);
     const inv = st.invite;
     if (inv.f) $("#firstName").value = inv.f;
     if (inv.m) $("#middleName").value = inv.m;
@@ -159,7 +158,6 @@
       const d = e.target.value.replace(/\D/g, "").replace(/^1/, "").slice(0, 10);
       e.target.value = d.length > 6 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0, 3)}) ${d.slice(3)}` : d;
     });
-    $("#zip").addEventListener("input", e => e.target.value = e.target.value.replace(/[^\d-]/g, "").slice(0, 10));
     $$("#infoForm input, #infoForm select").forEach(el => {
       el.addEventListener("input", () => { el.closest(".field")?.classList.remove("invalid"); updateContractName(); });
       el.addEventListener("change", updateContractName);
@@ -171,7 +169,6 @@
     const i = {
       firstName: v("firstName"), middleName: v("middleName"), lastName: v("lastName"),
       email: v("email"), phone: v("phone"),
-      street: v("street"), unit: v("unit"), city: v("city"), state: v("state"), zip: v("zip"),
       businessName: v("llc"), title: v("title")
     };
     i.fullName = [i.firstName, i.middleName, i.lastName].filter(Boolean).join(" ");
@@ -378,8 +375,6 @@
     w9.prefilled = true;
     if (st.type === "C2C") { $("#w9Name").value = i.businessName || i.fullName; }
     else { $("#w9Name").value = i.fullName; $("#w9Biz").value = i.businessName || ""; if (!i.businessName) { $('input[name="w9class"][value="1"]').checked = true; } }
-    $("#w9Addr").value = [i.street, i.unit].filter(Boolean).join(", ");
-    $("#w9City").value = `${i.city}, ${i.state} ${i.zip}`;
     $("#w9Class").dispatchEvent(new Event("change"));
     setTinType(w9.tinType);
   }
@@ -419,7 +414,7 @@
     if (d.foreign) { try { form.getCheckBox(P + "Boxes3a-b_ReadOrder[0].c1_2[0]").check(); } catch (e) { } }
     txt("f1_05[0]", d.exempt); txt("f1_06[0]", d.fatca);
     txt("Address_ReadOrder[0].f1_07[0]", d.addr); txt("Address_ReadOrder[0].f1_08[0]", d.city);
-    try { const r = form.getTextField(P + "f1_09[0]"); r.enableMultiline(); r.setText("Triage Partners, LLC\n205 S. Hoover Blvd., Ste. 401\nTampa, FL 33609"); r.setFontSize(8); } catch (e) { }
+    try { const r = form.getTextField(P + "f1_09[0]"); r.enableMultiline(); r.setText("Triage Partners, LLC\n205 S. Hoover Blvd., Ste. 305\nTampa, FL 33609"); r.setFontSize(8); } catch (e) { }
     if (d.tinType === "SSN") { txt("f1_11[0]", d.tin.slice(0, 3)); txt("f1_12[0]", d.tin.slice(3, 5)); txt("f1_13[0]", d.tin.slice(5)); }
     else { txt("f1_14[0]", d.tin.slice(0, 2)); txt("f1_15[0]", d.tin.slice(2)); }
     form.flatten();
@@ -680,6 +675,24 @@
     const dateStr = d.signedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
     let stamped = false;
 
+    // 0) Effective Date = the day the contractor signs; Expiration Date = 3 years later (cover page + SOW header table)
+    const longDate = d.signedAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const shortDate = `${d.signedAt.getMonth() + 1}/${d.signedAt.getDate()}/${d.signedAt.getFullYear()}`;
+    // Expiration Date = 3 years after signing
+    const exp = new Date(d.signedAt); exp.setFullYear(exp.getFullYear() + 3);
+    const expLong = exp.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const expShort = `${exp.getMonth() + 1}/${exp.getDate()}/${exp.getFullYear()}`;
+    for (let p = 0; p < Math.min(items.length, 6); p++) {
+      items[p].forEach(L => {
+        const lbl = L.s.trim(), isExp = /Expiration Date\s*:?\s*$/i.test(lbl);
+        if (!isExp && !/Effective Date\s*:?\s*$/i.test(lbl)) return;
+        const vals = items[p].filter(R => R.x > L.x + 60 && Math.abs(R.y - L.y) < 9);
+        if (!vals.length) return;
+        const old = vals.map(v => v.s).join(""), x0 = Math.min(...vals.map(v => v.x)), slash = /\//.test(old);
+        vals.forEach(v => pages[p].drawRectangle({ x: v.x - 1, y: v.y - 3, width: v.w + 2, height: v.h + 6, color: rgb(1, 1, 1) }));
+        pages[p].drawText(winAnsi(isExp ? (slash ? expShort : expLong) : (slash ? shortDate : longDate)), { x: x0 + 2, y: vals[0].y, size: 10.5, font: bold, color: ink });
+      });
+    }
     // 1) "Subcontractor" fields with a [ ] box on the cover / SOW header
     for (let p = 0; p < Math.min(items.length, 6); p++) {
       items[p].forEach(L => {
@@ -708,6 +721,14 @@
         const dt = near(/^(Executed\s+)?Date\b/i);
         if (dt) pg.drawText(dateStr, { x: dt.x, y: dt.y + 13, size: 9.5, font, color: ink });
         else if (pn) pg.drawText("Date: " + dateStr, { x: pn.x, y: pn.y - 16, size: 9.5, font, color: ink });   // block has no date line
+        // CLIENT side: the CEO's signature is pre-printed; date it the same day the contractor signs
+        const cl = its.find(t => /^CLIENT/.test(t.s.trim()) && Math.abs(t.y - sy) < 6 && t.x < sx);
+        if (cl) {
+          const cnear = re => its.filter(t => re.test(t.s.trim()) && Math.abs(t.x - cl.x) < 40 && t.y < sy && sy - t.y < 190).sort((m, n) => n.y - m.y)[0];
+          const cdt = cnear(/^(Executed\s+)?Date\b/i);
+          if (cdt) pg.drawText(dateStr, { x: cdt.x, y: cdt.y + 13, size: 9.5, font, color: ink });
+          else { const cpn = cnear(/^Printed Name/i); if (cpn) pg.drawText("Date: " + dateStr, { x: cpn.x, y: cpn.y - 16, size: 9.5, font, color: ink }); }
+        }
         // label the block for the signature record (nearest heading above it)
         const head = its.filter(t => t.y > sy + 40 && t.y < sy + 320 && t.x < 120 && /[A-Za-z]{4}/.test(t.s) && t.s.trim().length < 48 && !/[.,;:]$/.test(t.s.trim()) && !/Signature$/.test(t.s.trim())).sort((m, n) => m.y - n.y)[0];
         placed.push("p." + (p + 1) + (head ? " (" + head.s.trim().slice(0, 40) + ")" : ""));
@@ -715,7 +736,8 @@
       }
     }
     stamped = placed.length > 0;
-    // 2b) Appendix C "Part 1 — Subcontractor Information": fill what we know (never banking details)
+    // 2b) Appendix C "Part 1 — Subcontractor Information": fill what we know (never banking).
+    //     Address comes from the W-9 (signed PDFs are built at review, after the W-9 step).
     for (let p = 0; p < items.length; p++) {
       const its = items[p];
       if (!its.some(t => /Part 1/.test(t.s)) || !its.some(t => /Subcontractor Information/.test(t.s))) continue;
@@ -730,11 +752,13 @@
         its.filter(t => Math.abs(t.y - L.y) < 4 && t.x >= vx - 3).forEach(h => pg.drawRectangle({ x: h.x - 1, y: h.y - 3, width: h.w + 3, height: h.h + 5, color: rgb(1, 1, 1) }));
         if (val) pg.drawText(winAnsi(val), { x: vx, y: L.y, size: 10, font, color: ink });
       };
+      const wd = w9.mode === "fill" ? readW9() : { addr: "", city: "", biz: "" };
       put(/^Legal Business Name/i, i.contractName);
+      put(/^DBA/i, wd.biz && wd.biz !== i.contractName ? wd.biz : "");
       put(/^Federal Tax ID/i, "See W-9 on file");
-      put(/^Address Line 1/i, i.street);
-      put(/^Address Line 2/i, i.unit || "");
-      put(/^City, State, ZIP/i, `${i.city}, ${i.state} ${i.zip}`);
+      put(/^Address Line 1/i, wd.addr);
+      put(/^Address Line 2/i, "");
+      put(/^City, State, ZIP/i, wd.city);
       put(/^Primary Contact Name/i, i.fullName);
       put(/^Phone:?$/i, i.phone, true);
       put(/^Email:?$/i, i.email, true);
@@ -792,11 +816,9 @@
     info() {
       const i = readInfo(); let bad = null;
       const mark = (id, cond) => { const f = $("#" + id).closest(".field"); f.classList.toggle("invalid", !cond); if (!cond && !bad) bad = f; };
-      ["firstName", "lastName", "street", "city"].forEach(id => mark(id, !!$("#" + id).value.trim()));
+      ["firstName", "lastName"].forEach(id => mark(id, !!$("#" + id).value.trim()));
       mark("email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(i.email));
       mark("phone", i.phone.replace(/\D/g, "").length === 10);
-      mark("state", !!i.state);
-      mark("zip", /^\d{5}(-\d{4})?$/.test(i.zip));
       mark("title", !!i.title);
       if (st.type === "C2C") mark("llc", !!i.businessName);
       if (bad) { bad.scrollIntoView({ behavior: "smooth", block: "center" }); return "Please fix the highlighted fields"; }
@@ -879,11 +901,13 @@
       candidate: {
         firstName: i.firstName, middleName: i.middleName, lastName: i.lastName, fullName: i.fullName,
         email: i.email, phone: i.phone,
-        address: { street: i.street, unit: i.unit, city: i.city, state: i.state, zip: i.zip },
+        // Home address now comes from the W-9 (keys kept the same so the Power Automate schema keeps working)
+        address: (() => { const d = w9.mode === "fill" ? readW9() : { addr: "", city: "" }; return { street: d.addr, unit: "", city: d.city, state: "", zip: "", source: w9.mode === "fill" ? "W-9" : "Not collected (W-9 uploaded)" }; })(),
         businessName: i.businessName, title: i.title, contractName: i.contractName
       },
       coi: {
         status: st.coiLater ? "Pending — agent will send" : ("Attached" + (wcType === "exempt" ? " (WC exemption)" : "")),
+        autoDecPageAttached: false,   // kept for the Power Automate schema; see "auto" below
         generalLiability: st.coiLater ? "" : "Attached",
         auto: st.coiLater ? "" : (sameAs("auto") ? "Same document as GL" : "Attached (COI or declarations page)"),
         workersComp: st.coiLater ? "" : (wcType === "exempt" ? "State exemption certificate attached" : sameAs("wc") ? "Same document as GL" : "Attached"),
@@ -946,7 +970,7 @@
     $("#reviewBody").innerHTML =
       sec("Agreement", 0, dl([["Contract type", TP.typeLabel(st.type)], ["Customer / SOW", st.sow.label], ["Issued to", i.contractName], ["Recruiter", st.invite.r]])) +
       sec("Basic information", 1, dl([["Legal name", i.fullName], ["Email", i.email], ["Phone", i.phone],
-        ["Address", [i.street, i.unit, i.city + ", " + i.state + " " + i.zip].filter(Boolean).join(", ")], [st.type === "C2C" ? "Company" : "LLC", i.businessName || "None"], ["Title", i.title]])) +
+        [st.type === "C2C" ? "Company" : "LLC", i.businessName || "None"], ["Title", i.title]])) +
       sec("Documents", 2, `<div class="thumbs">${docs}</div>${st.coiLater ? '<div class="callout warn small" style="margin:0 14px 12px"><span class="ico">!</span><div>COI pending — your agent will email it.</div></div>' : ""}`) +
       sec("Signed agreements", 5, `<div class="thumbs">${signed}</div><div class="small muted" style="padding:0 14px 10px">Tap to preview the signed copies.</div>`);
     $$("#reviewBody [data-goto]").forEach(b => b.addEventListener("click", () => {

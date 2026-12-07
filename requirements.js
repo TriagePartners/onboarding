@@ -16,7 +16,7 @@ window.TP_REQUIREMENTS = {
         "<b>General Liability:</b> $1,000,000 each occurrence / $2,000,000 general aggregate",
         "<b>Auto Liability:</b> $100,000 / $300,000 bodily injury and $50,000 property damage (on the COI <i>or</i> your auto declarations page)",
         "<b>Workers' Comp / Employer's Liability:</b> $1,000,000 each accident / disease-each employee / disease-policy limit <i>or</i> your state's WC exemption certificate",
-        "<b>Certificate Holder:</b> Triage Partners, LLC, 205 S. Hoover Blvd., Suite 401, Tampa, FL 33609",
+        "<b>Certificate Holder:</b> Triage Partners, LLC, 205 S. Hoover Blvd., Suite 305, Tampa, FL 33609",
         "Policies are current (not expired)"
       ],
       autoDecPage: true      // Auto upload spot also accepts the auto declarations page
@@ -34,7 +34,7 @@ window.TP_REQUIREMENTS = {
         "<b>Professional Liability (E&amp;O):</b> $1,000,000 each claim / $2,000,000 aggregate; retro date no later than the MSA effective date",
         "Additional Insured coverage is <b>primary &amp; non-contributory</b>; all insurers rated <b>A- or better</b> by A.M. Best",
         "<b>30 days'</b> prior written notice of cancellation or material change",
-        "<b>Certificate Holder:</b> Triage Partners, LLC, 205 S. Hoover Blvd., Suite 401, Tampa, FL 33609"
+        "<b>Certificate Holder:</b> Triage Partners, LLC, 205 S. Hoover Blvd., Suite 305, Tampa, FL 33609"
       ],
       autoDecPage: false
     }
