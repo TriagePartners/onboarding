@@ -141,8 +141,10 @@
     fillSelect($("#state"), STATES);
     const inv = st.invite;
     if (inv.f) $("#firstName").value = inv.f;
+    if (inv.m) $("#middleName").value = inv.m;
     if (inv.l) $("#lastName").value = inv.l;
     if (inv.e) $("#email").value = inv.e;
+    if (inv.p) { const d = String(inv.p).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "").slice(0, 10); $("#phone").value = d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : d; }
 
     if (st.type === "C2C") {
       $("#bizTitle").textContent = "Company";
@@ -278,7 +280,7 @@
       return TP.toast("We couldn't read that file. If it's an iPhone HEIC photo, use \"Take photo\" or save it as JPG.");
     }
     st.slots[key] = slot;
-    renderTile(tile, slot);
+    renderTile(tile, slot); markCovs();
   }
 
   function renderTile(tile, slot) {
@@ -305,7 +307,7 @@
       const a = b.dataset.act2;
       if (a === "add") tile.querySelector('input[type=file][multiple]').click();
       if (a === "replace") { tile._replace = true; tile.querySelector('input[type=file]:not([capture])').click(); }
-      if (a === "remove") { delete st.slots[slot.key]; resetTile(tile); }
+      if (a === "remove") { delete st.slots[slot.key]; resetTile(tile); markCovs(); }
     }));
   }
   function resetTile(tile) {
@@ -444,7 +446,16 @@
     $("#coiImg").src = c.example;
     $("#coiPdfLink").href = c.examplePdf;
     $("#coiChecklist").innerHTML = c.checklist.map((t, i) => `<li><input type="checkbox" id="coiReq${i}"><label for="coiReq${i}">${t}</label></li>`).join("");
-    if (c.autoDecPage) $("#autoDecDrop").classList.remove("hidden");
+    // per-coverage uploads
+    if (st.type === "C2C") $("#covOther").classList.remove("hidden");
+    else { $("#autoTitle").textContent = "Auto COI or declarations page"; $("#autoSub").textContent = "Your auto declarations page works if auto limits aren't on a COI"; }
+    $$("[data-same]").forEach(cb => cb.addEventListener("change", () => {
+      cb.closest(".check").classList.toggle("on", cb.checked);
+      cb.closest(".cov").querySelector(".drop").classList.toggle("hidden", cb.checked);
+      markCovs();
+    }));
+    $$("#wcType button").forEach(b => b.addEventListener("click", () => setWcType(b.dataset.t)));
+    setWcType("coi");
     if (S.coiAllowLater) { $("#coiLaterWrap").classList.remove("hidden"); $("#coiLaterEmail").textContent = S.supportEmail; }
     $("#coiLater").addEventListener("change", e => { st.coiLater = e.target.checked; e.target.closest(".check").classList.toggle("on", e.target.checked); });
     $("#coiExample").addEventListener("click", () => {
@@ -454,6 +465,27 @@
       document.body.appendChild(lb);
     });
   }
+
+  let wcType = "coi";
+  function setWcType(t) {
+    wcType = t;
+    $$("#wcType button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+    const ex = t === "exempt";
+    $("#wcTitle").textContent = ex ? "WC exemption certificate" : "Workers' comp COI";
+    $("#wcHint").innerHTML = ex
+      ? "Some states let owners with no employees file for a workers' comp exemption (Florida's <i>Certificate of Election to Be Exempt</i>, for example). Upload the certificate your state issued you. <b>No certificate? Then you need a workers' comp policy and COI.</b>"
+      : "Your workers' comp and employer's liability certificate. Owner-only and exempt in your state? Choose <b>State exemption certificate</b>.";
+    const same = $('[data-same="wc"]');
+    $("#wcSameWrap").classList.toggle("hidden", ex);
+    if (ex && same.checked) { same.checked = false; same.dispatchEvent(new Event("change")); }
+    markCovs();
+  }
+  function covDone(k) {
+    const same = $(`[data-same="${k}"]`);
+    if (same && same.checked && !(k === "wc" && wcType === "exempt")) return true;
+    return !!st.slots[{ gl: "coiGL", auto: "coiAuto", wc: "coiWC", other: "coiOther" }[k]];
+  }
+  function markCovs() { $$(".cov").forEach(c => c.classList.toggle("done", covDone(c.dataset.cov))); }
 
   /* ------------------------------------------------------------------
      Step 5 — Contracts (view, read-tracking, signature)
@@ -775,7 +807,11 @@
       return validateW9();
     },
     coi() {
-      if (!st.slots.coi && !st.coiLater) return "Upload your Certificate of Insurance";
+      if (st.coiLater) return true;
+      if (!covDone("gl")) return "Upload your General Liability COI";
+      if (!covDone("auto")) return "Upload your Auto COI, or tick \"Same document as General Liability\"";
+      if (!covDone("wc")) return wcType === "exempt" ? "Upload your state's workers' comp exemption certificate" : "Upload your Workers' Comp COI, or tick \"Same document as General Liability\"";
+      if (st.type === "C2C" && !covDone("other")) return "Upload your Umbrella and E&O COI, or tick \"Same document as General Liability\"";
       return true;
     },
     contracts() {
@@ -804,7 +840,7 @@
   async function buildPacket(level) {
     const i = st.info, base = `${TP.slug(i.lastName)}_${TP.slug(i.firstName)}_${st.refId}`;
     // rebuild compressed uploads at this level
-    for (const k of ["w9Upload", "coi", "autoDec"]) {
+    for (const k of ["w9Upload", "coiGL", "coiAuto", "coiWC", "coiOther"]) {
       const sl = st.slots[k]; if (!sl) continue;
       if (sl.level !== level) { sl.level = level; await buildSlot(sl); }
     }
@@ -816,8 +852,14 @@
     const add = (field, blob, suffix, ext) => files.push({ field, blob, name: `${base}_${suffix}.${ext}` });
     if (w9.mode === "fill") add("w9", await buildW9Pdf(st.refId), "W9", "pdf");
     else add("w9", st.slots.w9Upload.blob, "W9", st.slots.w9Upload.ext);
-    if (st.slots.coi) add("coi", st.slots.coi.blob, "COI", st.slots.coi.ext);
-    if (st.slots.autoDec) add("auto_dec", st.slots.autoDec.blob, "Auto_Dec_Page", st.slots.autoDec.ext);
+    const sameAs = k => { const cb = $(`[data-same="${k}"]`); return !!(cb && cb.checked && !(k === "wc" && wcType === "exempt")); };
+    const cov = { gl: "coiGL", auto: "coiAuto", wc: "coiWC", other: "coiOther" };
+    if (!st.coiLater) {
+      if (st.slots.coiGL) add("coi_gl", st.slots.coiGL.blob, sameAs("auto") && sameAs("wc") ? "COI" : "COI_GL", st.slots.coiGL.ext);
+      if (!sameAs("auto") && st.slots.coiAuto) add("coi_auto", st.slots.coiAuto.blob, "COI_Auto", st.slots.coiAuto.ext);
+      if (!sameAs("wc") && st.slots.coiWC) add("coi_wc", st.slots.coiWC.blob, wcType === "exempt" ? "WC_Exemption_Cert" : "COI_WC", st.slots.coiWC.ext);
+      if (st.type === "C2C" && !sameAs("other") && st.slots.coiOther) add("coi_other", st.slots.coiOther.blob, "COI_Umbrella_EO", st.slots.coiOther.ext);
+    }
     add("signed_msa", st.signedBlobs.MSA, `MSA_${String(st.msa.number).replace(/[^\w.-]/g, "")}_Signed`, "pdf");
     add("signed_sow", st.signedBlobs.SOW, `SOW_${String(st.sow.number).replace(/[^\w.-]/g, "")}_Signed`, "pdf");
 
@@ -841,8 +883,11 @@
         businessName: i.businessName, title: i.title, contractName: i.contractName
       },
       coi: {
-        status: st.slots.coi ? "Attached" : "Pending — agent will send",
-        autoDecPageAttached: !!st.slots.autoDec,
+        status: st.coiLater ? "Pending — agent will send" : ("Attached" + (wcType === "exempt" ? " (WC exemption)" : "")),
+        generalLiability: st.coiLater ? "" : "Attached",
+        auto: st.coiLater ? "" : (sameAs("auto") ? "Same document as GL" : "Attached (COI or declarations page)"),
+        workersComp: st.coiLater ? "" : (wcType === "exempt" ? "State exemption certificate attached" : sameAs("wc") ? "Same document as GL" : "Attached"),
+        umbrellaEO: st.type !== "C2C" || st.coiLater ? "" : (sameAs("other") ? "Same document as GL" : "Attached"),
         checklistConfirmedByCandidate: coiCfg.checklist.map((t, k) => ({ item: t.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&"), checked: !!$("#coiReq" + k)?.checked }))
       },
       w9: (() => { const d = readW9(); return w9.mode === "fill"
@@ -892,8 +937,10 @@
     };
     const f = k => pk.files.find(x => x.field === k);
     let docs = thumb("W-9", f("w9").blob, false);
-    if (f("coi")) docs += thumb("COI", f("coi").blob, false);
-    if (f("auto_dec")) docs += thumb("Auto dec page", f("auto_dec").blob, false);
+    if (f("coi_gl")) docs += thumb(f("coi_auto") || f("coi_wc") ? "GL COI" : "COI", f("coi_gl").blob, false);
+    if (f("coi_auto")) docs += thumb("Auto", f("coi_auto").blob, false);
+    if (f("coi_wc")) docs += thumb(wcType === "exempt" ? "WC exemption" : "WC COI", f("coi_wc").blob, false);
+    if (f("coi_other")) docs += thumb("Umbrella / E&O", f("coi_other").blob, false);
     const signed = thumb("Signed MSA", f("signed_msa").blob, false) + thumb("Signed SOW", f("signed_sow").blob, false);
 
     $("#reviewBody").innerHTML =

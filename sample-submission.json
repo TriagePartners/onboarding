@@ -1,37 +1,37 @@
 {
   "schema": "tp-onboarding-v1",
-  "referenceId": "TP-261201-X2DP",
-  "submittedAt": "2026-12-01T17:01:04.590Z",
+  "referenceId": "TP-261207-FKMW",
+  "submittedAt": "2026-12-07T14:53:32.629Z",
   "timezone": "UTC",
   "workerType": "1099",
   "customer": "Frontier",
   "sowId": "frontier-1099",
   "msa": {
     "number": "M-102.2",
-    "file": "contracts/M102.2_Triage_1099_MSA.pdf",
+    "file": "M102.2_Triage_1099_MSA.pdf",
     "sha256": "62140fcad320e9dea19d3ad0b94266b035753a0753ebf7882d8ef3e5593e1d51",
-    "signedAt": "2026-12-01T17:00:58.337Z",
+    "signedAt": "2026-12-07T14:53:26.342Z",
     "pagesViewed": 20
   },
   "sow": {
     "number": "S-202.1",
     "sowNo": "IR-12",
-    "label": "Frontier — Installation & Repair",
-    "file": "contracts/S202.1_Frontier_1099_SOW.pdf",
+    "label": "Frontier \u2014 Installation & Repair",
+    "file": "S202.1_Frontier_1099_SOW.pdf",
     "sha256": "8c03121dfecf6ff9a70e095c938186daff2cb84d8f2c080b00bf2e1215f107e2",
-    "signedAt": "2026-12-01T17:01:01.453Z",
+    "signedAt": "2026-12-07T14:53:29.457Z",
     "pagesViewed": 36
   },
   "recruiter": {
-    "name": "Rita Recruiter",
-    "email": "rita@triage-partners.com"
+    "name": "Vicki",
+    "email": "VVarallo@triage-partners.com"
   },
-  "inviteCreated": "2026-12-01",
+  "inviteCreated": "2026-12-07",
   "candidate": {
     "firstName": "John",
-    "middleName": "",
+    "middleName": "Q",
     "lastName": "Testman",
-    "fullName": "John Testman",
+    "fullName": "John Q Testman",
     "email": "john@example.com",
     "phone": "(813) 555-1234",
     "address": {
@@ -43,11 +43,14 @@
     },
     "businessName": "",
     "title": "Independent Contractor",
-    "contractName": "John Testman"
+    "contractName": "John Q Testman"
   },
   "coi": {
-    "status": "Attached",
-    "autoDecPageAttached": false,
+    "status": "Attached (WC exemption)",
+    "generalLiability": "Attached",
+    "auto": "Same document as GL",
+    "workersComp": "State exemption certificate attached",
+    "umbrellaEO": "",
     "checklistConfirmedByCandidate": [
       {
         "item": "Insured name & address match your W-9 and contract (your LLC name if you have one)",
@@ -62,7 +65,7 @@
         "checked": false
       },
       {
-        "item": "Workers' Comp / Employer's Liability: $1,000,000 each accident / disease-each employee / disease-policy limit",
+        "item": "Workers' Comp / Employer's Liability: $1,000,000 each accident / disease-each employee / disease-policy limit or your state's WC exemption certificate",
         "checked": false
       },
       {
@@ -75,31 +78,48 @@
       }
     ]
   },
+  "w9": {
+    "method": "Filled in portal (IRS Form W-9 Rev. March 2024)",
+    "line1Name": "John Q Testman",
+    "line2Business": "",
+    "taxClassification": "Individual / sole proprietor",
+    "tinType": "SSN",
+    "tinLast4": "1234",
+    "backupWithholding": false,
+    "foreignPartners": false,
+    "exemptPayeeCode": "",
+    "fatcaCode": ""
+  },
   "signature": {
     "method": "type"
   },
   "files": [
     {
       "field": "w9",
-      "name": "Testman_John_TP-261201-X2DP_W9.pdf",
-      "bytes": 16971
+      "name": "Testman_John_TP-261207-FKMW_W9.pdf",
+      "bytes": 49606
     },
     {
-      "field": "coi",
-      "name": "Testman_John_TP-261201-X2DP_COI.pdf",
+      "field": "coi_gl",
+      "name": "Testman_John_TP-261207-FKMW_COI_GL.pdf",
       "bytes": 7451
     },
     {
+      "field": "coi_wc",
+      "name": "Testman_John_TP-261207-FKMW_WC_Exemption_Cert.pdf",
+      "bytes": 16971
+    },
+    {
       "field": "signed_msa",
-      "name": "Testman_John_TP-261201-X2DP_MSA_M-102.2_Signed.pdf",
-      "bytes": 140147
+      "name": "Testman_John_TP-261207-FKMW_MSA_M-102.2_Signed.pdf",
+      "bytes": 142917
     },
     {
       "field": "signed_sow",
-      "name": "Testman_John_TP-261201-X2DP_SOW_S-202.1_Signed.pdf",
-      "bytes": 247380
+      "name": "Testman_John_TP-261207-FKMW_SOW_S-202.1_Signed.pdf",
+      "bytes": 251659
     }
   ],
-  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.88 Safari/537.36",
-  "plan": "pro"
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/142.0",
+  "plan": "free"
 }

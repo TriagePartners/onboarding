@@ -107,14 +107,29 @@
             <ul class="reqlist" id="coiChecklist"></ul>
           </div>
         </div>
-        <div class="uploads" style="margin-top:18px">
-          <div class="drop" data-slot="coi" data-kind="doc">
-            <div class="d-title">Your COI</div>
-            <div class="d-sub">PDF or clear photo</div>
+        <h3 style="margin-top:22px">Upload your insurance</h3>
+        <p class="small muted" style="margin-top:0">Different insurers for each policy? Upload each certificate in its own spot. If one COI covers everything, upload it under General Liability and tick <b>Same document as General Liability</b> for the others.</p>
+        <div class="covs">
+          <div class="cov" data-cov="gl">
+            <div class="cov-h"><span class="cov-n">1</span><b>General Liability</b></div>
+            <div class="drop" data-slot="coiGL" data-kind="doc"><div class="d-title">General Liability COI</div><div class="d-sub">PDF or clear photo</div></div>
           </div>
-          <div class="drop hidden" data-slot="autoDec" data-kind="doc" data-optional="1" id="autoDecDrop">
-            <div class="d-title">Auto declarations page <span class="muted small">(if needed)</span></div>
-            <div class="d-sub">Only if auto limits aren't on your COI</div>
+          <div class="cov" data-cov="auto">
+            <div class="cov-h"><span class="cov-n">2</span><b>Auto Liability</b></div>
+            <label class="check same"><input type="checkbox" data-same="auto"><span>Same document as General Liability</span></label>
+            <div class="drop" data-slot="coiAuto" data-kind="doc"><div class="d-title" id="autoTitle">Auto COI</div><div class="d-sub" id="autoSub">PDF or clear photo</div></div>
+          </div>
+          <div class="cov" data-cov="wc">
+            <div class="cov-h"><span class="cov-n">3</span><b>Workers' Compensation</b></div>
+            <div class="seg" id="wcType" style="margin-bottom:8px"><button type="button" data-t="coi" class="on">Workers' comp COI</button><button type="button" data-t="exempt">State exemption certificate</button></div>
+            <div class="hint" id="wcHint" style="margin-bottom:8px"></div>
+            <label class="check same" id="wcSameWrap"><input type="checkbox" data-same="wc"><span>Same document as General Liability</span></label>
+            <div class="drop" data-slot="coiWC" data-kind="doc"><div class="d-title" id="wcTitle">Workers' comp COI</div><div class="d-sub">PDF or clear photo</div></div>
+          </div>
+          <div class="cov hidden" data-cov="other" id="covOther">
+            <div class="cov-h"><span class="cov-n">4</span><b>Umbrella / Excess &amp; Professional (E&amp;O)</b></div>
+            <label class="check same"><input type="checkbox" data-same="other"><span>Same document as General Liability</span></label>
+            <div class="drop" data-slot="coiOther" data-kind="doc"><div class="d-title">Umbrella and E&amp;O COI</div><div class="d-sub">Upload more than one file if they're separate</div></div>
           </div>
         </div>
         <label class="check hidden" id="coiLaterWrap"><input type="checkbox" id="coiLater"><span>I don't have my COI yet. My insurance agent will email it to <b id="coiLaterEmail"></b>. I understand I can't start work until it's received.</span></label>

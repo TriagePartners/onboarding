@@ -25,7 +25,7 @@
     encodeInvite(o) { return b64urlEncode(JSON.stringify(o)); },
     decodeInvite(s) { try { return JSON.parse(b64urlDecode(s)); } catch (e) { return null; } },
     recruiterCode(r) { return (r.code || String(r.name || "").split(/\s+/).map(w => w[0]).join("")).toUpperCase(); },
-    /* Short links:  ?c=<SOW code>.<recruiter code>.<yymmdd>[&n=FirstName][&rn=Name&re=email]
+    /* Short links:  ?c=<SOW code>.<recruiter code>.<yymmdd>[&n=First][&m=Middle][&l=Last][&e=email][&p=phone][&rn=Name&re=email]
        Old long links (?i=...) still work. */
     parseInvite(params) {
       if (params.get("i")) return TP.decodeInvite(params.get("i"));
@@ -33,7 +33,7 @@
       const [code, rc, d] = c.split(".");
       const sow = (C.sow || []).find(x => (x.code || "").toUpperCase() === String(code).toUpperCase() || x.id === code);
       const rec = (S.recruiters || []).find(r => TP.recruiterCode(r) === String(rc || "").toUpperCase());
-      return { v: 2, s: sow ? sow.id : code, f: params.get("n") || "",
+      return { v: 2, s: sow ? sow.id : code, f: params.get("n") || "", m: params.get("m") || "", l: params.get("l") || "", e: params.get("e") || "", p: params.get("p") || "",
         r: rec ? rec.name : (params.get("rn") || ""), re: rec ? rec.email : (params.get("re") || ""),
         d: d && /^\d{6}$/.test(d) ? `20${d.slice(0, 2)}-${d.slice(2, 4)}-${d.slice(4, 6)}` : "" };
     },

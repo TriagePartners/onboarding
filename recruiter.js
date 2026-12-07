@@ -22,6 +22,7 @@
     $("#copyText").addEventListener("click", () => copy(smsText(), "Text message copied"));
     $("#copyEmail").addEventListener("click", () => copyHtml());
     $("#emailCand").addEventListener("click", emailCandidate);
+    prefillFromUrl();
   }
 
   function pickType(t) {
@@ -66,9 +67,14 @@
     const sow = TP.findSow(sowId), d = new Date(), p2 = n => String(n).padStart(2, "0");
     const listed = (S.recruiters || []).some(x => x.email.toLowerCase() === r.email.toLowerCase());
     const rc = listed ? TP.recruiterCode(r) : "";
-    const first = $("#cf").value.trim(), email = $("#ce").value.trim();
+    const full = $("#cf").value.trim().replace(/\s+/g, " "), email = $("#ce").value.trim(), phone = $("#cp").value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    const parts = full ? full.split(" ") : [], first = parts[0] || "", last = parts.length > 1 ? parts[parts.length - 1] : "", middle = parts.length > 2 ? parts.slice(1, -1).join(" ") : "";
     let qs = "?c=" + [sow.code || sow.id, rc, String(d.getFullYear()).slice(2) + p2(d.getMonth() + 1) + p2(d.getDate())].join(".");
     if (first) qs += "&n=" + encodeURIComponent(first);
+    if (middle) qs += "&m=" + encodeURIComponent(middle);
+    if (last) qs += "&l=" + encodeURIComponent(last);
+    if (email) qs += "&e=" + encodeURIComponent(email);
+    if (phone.length === 10) qs += "&p=" + phone;
     if (!listed) qs += "&rn=" + encodeURIComponent(r.name) + "&re=" + encodeURIComponent(r.email);
     const base = location.href.replace(/recruiter\.html.*$/, "").replace(/[?#].*$/, "");
     const url = base + qs;
@@ -138,8 +144,42 @@ ${L.r.name}`;
     const to = encodeURIComponent(lastLink.email || ""), subj = encodeURIComponent("Your Triage Partners onboarding link");
     location.href = `mailto:${to}?subject=${subj}`;
   }
+  /* Prefill from a monday.com Formula column link:
+     recruiter.html?w=1099&cu=Frontier&n=John Smith&e=john@x.com&p=8135551234&r=Vicki
+     w = work type (only 1099 gets a link; W-2 and C2C show a "no link needed" note)
+     cu = customer as written in monday (matched to a SOW's customer, label or code)
+     n = full name, e = email, p = phone, r = recruiter name/code/email (optional) */
+  function prefillFromUrl() {
+    const q = new URLSearchParams(location.search);
+    if (!q.get("w") && !q.get("cu")) return;
+    const norm = x => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const w = norm(q.get("w"));
+    if (w && !/1099/.test(w)) {
+      $("#noLink").classList.remove("hidden");
+      $("#noLink").innerHTML = `<span class="ico">&#9432;</span><div><b>No onboarding link needed.</b> ${esc(q.get("n") || "This tech")} is listed as <b>${esc(q.get("w"))}</b>. W-2 and C2C techs don't use the portal; Ops handles their credentials.</div>`;
+      $("#typeRow").classList.add("hidden");
+      return;
+    }
+    pickType("1099");
+    const cu = norm(q.get("cu")), sows = TP.activeSows("1099");
+    const exact = sows.find(s => norm(s.code) === cu || norm(s.customer) === cu || norm(s.label) === cu || norm(s.id) === cu);
+    const prefix = cu ? sows.filter(s => norm(s.customer).startsWith(cu) || cu.startsWith(norm(s.customer)))
+                            .sort((x, y) => norm(y.customer).length - norm(x.customer).length)[0] : null;
+    const hit = exact || prefix;
+    if (q.get("n")) $("#cf").value = q.get("n").trim();
+    if (q.get("e")) $("#ce").value = q.get("e").trim();
+    if (q.get("p")) $("#cp").value = q.get("p").trim();
+    const r = norm(q.get("r"));
+    if (r && (S.recruiters || []).length) {
+      const i = S.recruiters.findIndex(x => norm(x.name) === r || norm(x.email) === r || norm(TP.recruiterCode(x)) === r || norm(x.name).startsWith(r) || r.startsWith(norm(x.name)));
+      if (i >= 0) { $("#rsel").value = String(i); showOther(); }
+    }
+    if (!hit) { TP.toast(`Pick the customer: "${q.get("cu") || "(blank)"}" didn't match a SOW`); return; }
+    pickSow(hit.id);
+    if (recruiter().name && recruiter().email) generate(); else TP.toast("Pick your name, then click Create onboarding link");
+  }
   function smsText() {
-    const f = $("#cf").value.trim();
+    const f = $("#cf").value.trim().split(/\s+/)[0];
     return `Hi${f ? " " + f : ""}, this is ${recruiter().name} with Triage Partners. Here's your secure onboarding link (about 15 min, works on your phone): ${$("#link").value}`;
   }
   function copy(text, msg) {

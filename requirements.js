@@ -10,21 +10,21 @@ window.TP_REQUIREMENTS = {
     "1099": {
       example:    "coi-1099.jpg",
       examplePdf: "COI-Example-1099.pdf",
-      intro: "As an individual 1099 contractor you need three policies. Your COI only needs to show General Liability and Workers' Comp. If your auto limits aren't on the COI, upload your auto declarations page too.",
+      intro: "As an individual 1099 contractor you need three policies: General Liability, Auto and Workers' Comp. They can be on one COI or come from different insurers. For auto, your declarations page works too. If your state issued you a workers' comp exemption certificate, you can upload that instead of a WC policy.",
       checklist: [
         "<b>Insured</b> name &amp; address match your W-9 and contract (your LLC name if you have one)",
         "<b>General Liability:</b> $1,000,000 each occurrence / $2,000,000 general aggregate",
         "<b>Auto Liability:</b> $100,000 / $300,000 bodily injury and $50,000 property damage (on the COI <i>or</i> your auto declarations page)",
-        "<b>Workers' Comp / Employer's Liability:</b> $1,000,000 each accident / disease-each employee / disease-policy limit",
+        "<b>Workers' Comp / Employer's Liability:</b> $1,000,000 each accident / disease-each employee / disease-policy limit <i>or</i> your state's WC exemption certificate",
         "<b>Certificate Holder:</b> Triage Partners, LLC, 205 S. Hoover Blvd., Suite 401, Tampa, FL 33609",
         "Policies are current (not expired)"
       ],
-      autoDecPage: true      // shows the optional "Auto declarations page" upload
+      autoDecPage: true      // Auto upload spot also accepts the auto declarations page
     },
     "C2C": {
       example:    "coi-c2c.jpg",
       examplePdf: "COI-Example-C2C.pdf",
-      intro: "Subcontractor companies need all five policies below, with Triage Partners, LLC and its Affiliates named as Additional Insured on the GL, Auto and Umbrella/Excess policies.",
+      intro: "Subcontractor companies need all five policies below, with Triage Partners, LLC and its Affiliates named as Additional Insured on the GL, Auto and Umbrella/Excess policies. They can be on one COI or come from different insurers.",
       checklist: [
         "<b>Insured</b> is your company's legal name &amp; address, matching your MSA and W-9",
         "<b>General Liability:</b> $2,000,000 per occurrence — Triage &amp; Affiliates as Additional Insured",

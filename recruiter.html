@@ -22,9 +22,10 @@
   <div class="card">
     <div class="step-kicker">1 &middot; Contract type</div>
     <h2>What kind of contractor?</h2>
+    <div id="noLink" class="callout warn hidden"></div>
     <div class="choice-row" id="typeRow">
       <button type="button" class="choice" data-type="1099"><b>1099</b><span>Individual independent contractor</span></button>
-      <button type="button" class="choice" data-type="C2C"><b>C2C</b><span>Company-to-company subcontractor</span></button>
+      <button type="button" class="choice" data-type="C2C"><b>C2C company</b><span>Ops use only: onboarding a new subcontractor company</span></button>
     </div>
   </div>
 
@@ -42,14 +43,15 @@
     <div class="step-kicker">3 &middot; Candidate</div>
     <h2>Who is it for?</h2>
     <div class="grid">
-      <div class="field c3"><label for="cf">Candidate first name</label><input type="text" id="cf"></div>
-      <div class="field c3"><label for="ce">Candidate email</label><input type="email" id="ce"><div class="hint">Only used to address the email. It isn't put in the link.</div></div>
+      <div class="field c2"><label for="cf">Candidate full name</label><input type="text" id="cf"></div>
+      <div class="field c2"><label for="ce">Candidate email</label><input type="email" id="ce"></div>
+      <div class="field c2"><label for="cp">Candidate mobile phone</label><input type="tel" id="cp"></div>
       <div class="section-title">You</div>
       <div class="field c6 hidden" id="rselWrap"><label for="rsel">Recruiter</label><select id="rsel"></select><div class="hint">Not on the list? Choose <b>Someone else</b> and type the name and email.</div></div>
       <div class="field c3" id="rnWrap"><label for="rn">Recruiter name</label><input type="text" id="rn"></div>
       <div class="field c3" id="reWrap"><label for="re">Recruiter email</label><input type="email" id="re"><div class="hint">Gets the "packet received" email when the candidate submits.</div></div>
     </div>
-    <p class="small muted" style="margin-top:10px">Candidate fields are optional. The first name personalizes the welcome screen. Your email is included in the submission so the onboarding flow can notify you.</p>
+    <p class="small muted" style="margin-top:10px">Candidate fields are optional. They pre-fill the candidate's Basic info, and the candidate can correct anything. Your email is included in the submission so the onboarding flow can notify you.</p>
     <div class="nav" style="justify-content:flex-end"><button class="btn btn-primary" id="gen">Create onboarding link</button></div>
   </div>
 
@@ -69,7 +71,7 @@
     <p class="small muted" id="expiryNote"></p>
   </div>
 </main>
-<footer class="foot">Links only choose which documents a candidate sees. They contain no candidate personal data beyond what you type above.</footer>
+<footer class="foot">Links choose which documents a candidate sees and can carry the name, email and phone you enter, to pre-fill their form. Nothing else is in the link.</footer>
 
 <script src="settings.js"></script>
 <script src="contracts.js"></script>
