@@ -37,7 +37,7 @@ window.TP_CONTRACTS = {
   /* Every "SUBCONTRACTOR Signature" block in a document gets signed, named and dated.
      To leave a block unsigned, add a phrase from that page here,
      e.g. ["ACH DIRECT DEPOSIT"] to skip the ACH authorization in Appendix C. */
-  skipSignatureOnPagesContaining: ["ACH DIRECT DEPOSIT", "ACH credit entries"],   // AP collects the ACH form separately
+    skipSignatureOnPagesContaining: [],   // sign every block, including the ACH page
 
   /* One MSA per worker type ("C2C" = Subcon). */
   msa: {
