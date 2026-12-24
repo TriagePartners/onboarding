@@ -16,7 +16,7 @@ window.TP_SETTINGS = {
               documents are prepared on the device but NOT sent.
      "pro"  = Web3Forms PRO plan: everything is emailed, including all
               documents (license, W-9, COI, signed MSA/SOW, badge photo). */
-  plan: "free",
+  plan: "pro",
   demoMode: false,            // true = never send anything, even if a key is set
 
   /* Subject line prefix. The Power Automate flow looks for this text,
