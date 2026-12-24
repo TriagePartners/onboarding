@@ -9,7 +9,7 @@ window.TP_SETTINGS = {
      request is received"). When this is filled in, the portal sends the
      whole packet (details + documents) straight to the flow over HTTPS
      and Web3Forms is NOT used at all. Leave "" to fall back to Web3Forms. */
-  flowUrl: "",
+  flowUrl: "https://defaulta9ee694286dc4c81908305b5bce088.bb.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/13/workflows/7c06f42d874d4a0a890fe96537923d06/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=4yWk0B7lTcTrRgR0ZE7gejk20xyIWzUM0JjdgCZnQWE",
   flowMaxPayloadMB: 20,       // total size limit for the documents in secure mode
 
   /* ---- Web3Forms (fallback only) ------------------------------------
