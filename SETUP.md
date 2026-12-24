@@ -208,6 +208,33 @@ Use the existing **1099 Contractor Files** channel folder, so packets show up in
 
 ---
 
+## Part F: Secure mode (Power Automate Premium) — CURRENT SETUP
+
+Web3Forms Pro stores uploaded files on its own servers behind public download links, so it is **not used for documents**. In secure mode the portal sends the whole packet (details + documents) straight from the candidate's browser to a Power Automate flow over HTTPS. No third party stores anything. Parts B and E are only a fallback.
+
+**Flow "Onboarding intake (secure)"** (needs a Power Automate Premium license for the flow owner):
+
+| # | Step | Setting |
+|---|------|---------|
+| 1 | Request → *When an HTTP request is received* | Who can trigger: **Anyone**. Method: POST. Settings: **Secure inputs + Secure outputs ON** |
+| 2 | Compose **Payload** | `json(string(triggerBody()))`. Secure inputs + outputs ON |
+| 3 | Parse JSON **Record** | Content: `outputs('Payload')?['record']`. Schema from `sample-submission.json` |
+| 4 | Condition **Valid packet** | `and(equals(outputs('Payload')?['app'],'tp-onboarding'), startsWith(coalesce(body('Record')?['referenceId'],''),'TP-'), greater(length(coalesce(outputs('Payload')?['files'],json('[]'))),0), lessOrEquals(length(coalesce(outputs('Payload')?['files'],json('[]'))),15))` is equal to `true`. **False:** Response 400 → Terminate |
+| 5 | Compose **Folder Path** | unchanged |
+| 6 | Apply to each **Save Files** over `outputs('Payload')?['files']` → SharePoint *Create file* | Folder Path `outputs('Folder_Path')`, File Name `items('Save_Files')?['name']`, File Content `base64ToBinary(items('Save_Files')?['contentBytes'])`. Secure inputs ON |
+| 7 | Compose **Folder Link** | `concat('https://triagepartnersinc.sharepoint.com/sites/1099Contractors', replace(outputs('Folder_Path'), ' ', '%20'))` |
+| 8 | SharePoint *Create item*, Outlook *Send an email (V2)* | unchanged |
+| 9 | Request → **Response** | Status 200. Headers `Access-Control-Allow-Origin: https://triagepartners.github.io`, `Content-Type: application/json`. Body `{"success": true}` |
+
+Paste the trigger's **HTTP URL** into `flowUrl` in `settings.js`.
+
+**Security notes for IT**
+- Documents travel browser → Microsoft 365 over HTTPS only; they land in the 1099 Contractor Files folder. Full SSN exists only in the W-9 PDF there.
+- Secure inputs/outputs keep file contents out of the flow's run history.
+- The trigger URL is visible in the site code. It can only *submit*, never read anything. The Valid packet check rejects junk. If it is ever abused, delete and re-add the trigger to get a new URL and update `settings.js`.
+- Everyone in the 1099 Contractors team can open the document folders. Restrict the folder if that audience is too wide.
+- Web3Forms: keep `plan: "free"`, delete old files in its File Manager, and set Data Retention to 7 days.
+
 ## Everyday use
 
 **Recruiters:** bookmark the recruiter page → 1099 or C2C → customer (the two PDFs that will be sent are shown) → candidate name/email → pick your name (or **Someone else…** and type a name and email) → **Create onboarding link** → **Email candidate** (opens a new email; click in the body and press Ctrl+V to paste the version with the red button) or *Copy text-message version*. The dropdown comes from `settings.js → recruiters`.

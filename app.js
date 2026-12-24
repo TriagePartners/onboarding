@@ -60,7 +60,7 @@
 
     $("#app").classList.remove("hidden");
     const mode = TP.mode();
-    if (mode !== "pro") $("#demoBanner").classList.remove("hidden");
+    if (!TP.full()) $("#demoBanner").classList.remove("hidden");
     if (mode === "free") $("#demoBanner").innerHTML = '<span class="ico">&#9432;</span><div><b>Demo version.</b> Your form details are sent to the onboarding team. Documents are prepared on this device but not uploaded in the demo.</div>';
     if (mode === "preview") $("#demoBanner").innerHTML = '<span class="ico">&#9888;</span><div><b>Preview mode</b> &mdash; this page isn\'t connected yet, so nothing will be sent. Add the Web3Forms key in <code>settings.js</code>.</div>';
     $("#heroEyebrow").textContent = `Contractor Onboarding · ${st.type} · ${st.sow.customer}`;
@@ -985,7 +985,7 @@
       st.packet = null;
       overlay(true, "Preparing your signed documents…");
       try {
-        const max = (S.maxPayloadMB || 4.6) * 1048576;
+        const max = TP.maxBytes();
         let level = 0, pk = await buildPacket(level);
         while (pk.total > max && level < LEVELS.length - 1) { level++; overlay(true, "Optimizing file sizes…"); pk = await buildPacket(level); }
         st.packet = pk;
@@ -1000,10 +1000,10 @@
   }
 
   function renderReview() {
-    const i = st.info, pk = st.packet, max = (S.maxPayloadMB || 4.6) * 1048576;
-    const mode = TP.mode(), nDocs = pk.files.length - 1;
-    $("#planNote").classList.toggle("hidden", mode === "pro");
-    if (mode !== "pro") $("#planNote").innerHTML = `<span class="tag">Demo version</span><br>Your form details will be sent. Your ${nDocs} documents (${TP.fmtBytes(pk.total)}) are prepared and signed below, but in the demo they stay on this device. Document upload turns on with the full version.`;
+    const i = st.info, pk = st.packet, max = TP.maxBytes();
+    const mode = TP.mode(), full = TP.full(), nDocs = pk.files.length - 1;
+    $("#planNote").classList.toggle("hidden", full);
+    if (!full) $("#planNote").innerHTML = `<span class="tag">Demo version</span><br>Your form details will be sent. Your ${nDocs} documents (${TP.fmtBytes(pk.total)}) are prepared and signed below, but in the demo they stay on this device. Document upload turns on with the full version.`;
     const sec = (title, step, inner) => `<div class="review-sec"><header>${title}<button class="btn-link small" data-goto="${step}">Edit</button></header>${inner}</div>`;
     const dl = rows => `<dl>${rows.filter(r => r[1] !== undefined).map(r => `<dt>${r[0]}</dt><dd>${esc(r[1] || "—")}</dd>`).join("")}</dl>`;
     const thumb = (label, blob, isImg) => {
@@ -1031,8 +1031,8 @@
     const pct = Math.min(100, pk.total / max * 100);
     $("#sizeText").textContent = `${TP.fmtBytes(pk.total)} of ${TP.fmtBytes(max)} max`;
     const m = $("#sizeMeter"); m.className = "meter" + (pct >= 100 ? " err" : pct > 85 ? " warn" : ""); m.firstElementChild.style.width = pct + "%";
-    $("#sizeMeter").classList.toggle("hidden", mode !== "pro"); $("#sizeText").parentElement.classList.toggle("hidden", mode !== "pro");
-    if (mode === "pro" && pk.total > max) {
+    $("#sizeMeter").classList.toggle("hidden", !full); $("#sizeText").parentElement.classList.toggle("hidden", !full);
+    if (full && pk.total > max) {
       const big = pk.files.slice().sort((a, b) => b.blob.size - a.blob.size).slice(0, 2).map(x => x.name.split("_").slice(-1)[0] + " (" + TP.fmtBytes(x.blob.size) + ")").join(", ");
       $("#submitErr").classList.remove("hidden");
       $("#submitErr").innerHTML = `<span class="ico">&#9888;</span><div>Your files are too large to send together. The largest are: ${esc(big)}. Please replace them with smaller files (a photo instead of a scanned PDF usually works).</div>`;
@@ -1047,6 +1047,33 @@
     $("#overlaySub").textContent = sub || "Please keep this page open.";
   }
 
+  /* Secure path: send the whole packet straight to the Power Automate flow over HTTPS.
+     Nothing is stored by a third party; the flow writes the files to SharePoint. */
+  function blobToB64(blob) {
+    return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+  }
+  async function submitSecure(subject) {
+    const pk = st.packet;
+    try {
+      const safe = JSON.parse(JSON.stringify(pk.record)); safe.plan = "secure";
+      const files = [];
+      for (const f of pk.files) files.push({ field: f.field, name: f.name, type: f.blob.type || "application/octet-stream", size: f.blob.size, contentBytes: await blobToB64(f.blob) });
+      const payload = JSON.stringify({ app: "tp-onboarding", version: 2, subject, record: safe, files });
+      // text/plain keeps this a "simple" request (no CORS preflight); the flow parses the JSON itself
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 180000);
+      let res;
+      try { res = await fetch(S.flowUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: payload, signal: ctl.signal }); }
+      finally { clearTimeout(timer); }
+      let body = {}; try { body = await res.json(); } catch (e) { /* ignore */ }
+      if (!res.ok || body.success === false) throw new Error(body.message || ("HTTP " + res.status));
+      overlay(false); done("secure", subject);
+    } catch (e) {
+      console.error(e); overlay(false);
+      $("#submitErr").classList.remove("hidden");
+      $("#submitErr").innerHTML = `<span class="ico">&#9888;</span><div><b>We couldn't send your packet.</b> Check your internet connection and tap Submit again. If it keeps failing, email <a href="mailto:${esc(S.supportEmail)}?subject=Onboarding%20problem%20${st.refId}">${esc(S.supportEmail)}</a> and mention reference <b>${st.refId}</b>.<br><span class="small muted">${esc(e.name === "AbortError" ? "The upload timed out." : e.message)}</span></div>`;
+    }
+  }
+
   async function submit() {
     if (!st.packet || !packetOk) return;
     const pk = st.packet, i = st.info;
@@ -1059,7 +1086,8 @@
       await new Promise(r => setTimeout(r, 600));
       overlay(false); return done("preview", subject);
     }
-    overlay(true, mode === "pro" ? "Sending your onboarding packet…" : "Sending your details…", "This can take up to a minute on a slow connection.");
+    overlay(true, mode === "pro" || mode === "secure" ? "Sending your onboarding packet…" : "Sending your details…", "This can take up to a minute on a slow connection.");
+    if (mode === "secure") return submitSecure(subject);
     try {
       const fd = new FormData();
       fd.append("access_key", S.web3formsKey);
@@ -1102,7 +1130,7 @@
   function loadScript(src) { return new Promise((res, rej) => { if (window.JSZip) return res(); const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
 
   function done(mode, subject) {
-    const demo = mode !== "pro";
+    const demo = !(mode === "pro" || mode === "secure");
     st.submitted = true;
     $$("section.step").forEach(s => s.classList.add("hidden"));
     $('section[data-step="done"]').classList.remove("hidden");

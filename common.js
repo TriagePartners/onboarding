@@ -46,11 +46,18 @@
     },
     activeSows(type) { return (C.sow || []).filter(x => x.type === type && x.active !== false); },
     typeLabel(t) { return t === "C2C" ? "Company-to-Company (C2C)" : "1099 Independent Contractor"; },
-    /* "preview" = not connected (nothing sent) · "free" = details only · "pro" = details + documents */
+    /* "preview" = not connected (nothing sent)
+       "secure"  = everything goes straight to the Power Automate flow (no third party)
+       "free"    = Web3Forms, details only · "pro" = Web3Forms, details + documents */
     mode() {
-      if (S.demoMode || !S.web3formsKey || /YOUR_WEB3FORMS/i.test(S.web3formsKey)) return "preview";
+      if (S.demoMode) return "preview";
+      if (S.flowUrl && /^https:\/\//i.test(S.flowUrl)) return "secure";
+      if (!S.web3formsKey || /YOUR_WEB3FORMS/i.test(S.web3formsKey)) return "preview";
       return String(S.plan || "free").toLowerCase() === "pro" ? "pro" : "free";
     },
+    /* true when documents are sent (secure flow or Web3Forms Pro) */
+    full() { const m = TP.mode(); return m === "secure" || m === "pro"; },
+    maxBytes() { return (TP.mode() === "secure" ? (S.flowMaxPayloadMB || 20) : (S.maxPayloadMB || 4.6)) * 1048576; },
     isDemo() { return TP.mode() === "preview"; },
     b64(str) { const bytes = new TextEncoder().encode(str); let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); },
 

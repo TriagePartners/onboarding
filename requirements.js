@@ -32,6 +32,7 @@ window.TP_REQUIREMENTS = {
         "<b>Umbrella / Excess:</b> $5,000,000, follow form over GL, Auto and WC/EL — Additional Insured",
         "<b>Workers' Comp</b> statutory + <b>Employer's Liability</b> $1,000,000 / $1,000,000 / $1,000,000",
         "<b>Professional Liability (E&amp;O):</b> $1,000,000 each claim / $2,000,000 aggregate; retro date no later than the MSA effective date",
+        "<b>Drop, plow or bore work only:</b> Contractor's <b>Pollution Liability</b> $1,000,000 each loss / $1,000,000 aggregate (check your SOW)",
         "Additional Insured coverage is <b>primary &amp; non-contributory</b>; all insurers rated <b>A- or better</b> by A.M. Best",
         "<b>30 days'</b> prior written notice of cancellation or material change",
         "<b>Certificate Holder:</b> Triage Partners, LLC, 205 S. Hoover Blvd., Suite 305, Tampa, FL 33609"

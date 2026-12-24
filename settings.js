@@ -4,7 +4,15 @@
 
 window.TP_SETTINGS = {
 
-  /* ---- Web3Forms ----------------------------------------------------
+  /* ---- Secure submission (Power Automate Premium) -------------------
+     Paste the flow's "HTTP URL" here (from the trigger "When an HTTP
+     request is received"). When this is filled in, the portal sends the
+     whole packet (details + documents) straight to the flow over HTTPS
+     and Web3Forms is NOT used at all. Leave "" to fall back to Web3Forms. */
+  flowUrl: "",
+  flowMaxPayloadMB: 20,       // total size limit for the documents in secure mode
+
+  /* ---- Web3Forms (fallback only) ------------------------------------
      Paste the Access Key from web3forms.com (sent to the inbox you
      register). File attachments need the Web3Forms PRO plan.
      While this is left as "YOUR_WEB3FORMS_ACCESS_KEY", the portal runs
@@ -16,7 +24,7 @@ window.TP_SETTINGS = {
               documents are prepared on the device but NOT sent.
      "pro"  = Web3Forms PRO plan: everything is emailed, including all
               documents (license, W-9, COI, signed MSA/SOW, badge photo). */
-  plan: "pro",
+  plan: "free",               // keep "free": documents never go to Web3Forms
   demoMode: false,            // true = never send anything, even if a key is set
 
   /* Subject line prefix. The Power Automate flow looks for this text,
