@@ -689,6 +689,10 @@
         const vals = items[p].filter(R => R.x > L.x + 60 && Math.abs(R.y - L.y) < 9);
         if (!vals.length) return;
         const old = vals.map(v => v.s).join(""), x0 = Math.min(...vals.map(v => v.x)), slash = /\//.test(old);
+        if (!old.replace(/[\[\]\s]/g, "")) {   // empty [   ] box: write inside it
+          pages[p].drawText(winAnsi(isExp ? expShort : shortDate), { x: x0 + 7, y: vals[0].y + 1, size: 10.5, font: bold, color: ink });
+          return;
+        }
         vals.forEach(v => pages[p].drawRectangle({ x: v.x - 1, y: v.y - 3, width: v.w + 2, height: v.h + 6, color: rgb(1, 1, 1) }));
         pages[p].drawText(winAnsi(isExp ? (slash ? expShort : expLong) : (slash ? shortDate : longDate)), { x: x0 + 2, y: vals[0].y, size: 10.5, font: bold, color: ink });
       });
@@ -703,6 +707,20 @@
         pages[p].drawText(winAnsi(val), { x: box.x + 7, y: box.y + 1, size: 10.5, font: bold, color: ink });
       });
     }
+    // 1b) "Client Contact" on the SOW header = Triage's contact person (contracts.js -> clientContact)
+    const clientContact = (window.TP_CONTRACTS && window.TP_CONTRACTS.clientContact) || "";
+    for (let p = 0; clientContact && p < Math.min(items.length, 6); p++) {
+      items[p].forEach(L => {
+        if (!/^Client Contact\s*:?\s*$/i.test(L.s.trim())) return;
+        const row = items[p].filter(R => R.x > L.x + 60 && Math.abs(R.y - L.y) < 9);
+        if (row.some(R => R.s.replace(/[\[\]\s]/g, ""))) return;            // already filled in the PDF
+        const box = row.find(R => R.s.trim().startsWith("["));
+        const sub = items[p].find(R => /^Subcontractor Contact/i.test(R.s.trim()));
+        const ref = sub && items[p].find(R => R.x > sub.x + 60 && Math.abs(R.y - sub.y) < 9 && R.s.trim().startsWith("["));
+        const x = box ? box.x + 7 : ref ? ref.x + 7 : L.x + 230;
+        pages[p].drawText(winAnsi(clientContact), { x, y: (box || L).y + (box ? 1 : -2), size: 10.5, font: bold, color: ink });
+      });
+    }
     // 2) EVERY "SUBCONTRACTOR Signature" block: signature + printed name/title + date
     const skipWords = (window.TP_CONTRACTS && window.TP_CONTRACTS.skipSignatureOnPagesContaining) || [];
     const placed = [];
@@ -713,21 +731,33 @@
         const a = its[k], joined = (a.s + " " + (its[k + 1]?.s || "")).replace(/\s+/g, " ");
         if (!/SUBCONTRACTOR/.test(a.s) || !/SUBCONTRACTOR\s*Signature/i.test(joined)) continue;
         const pg = pages[p], sx = a.x, sy = a.y;
+        // "[Subcontractor Legal Name]" placeholder under the heading -> the contracting name
+        const lnm = its.find(t => /^\[\s*Subcontractor Legal Name\s*\]$/i.test(t.s.trim()) && Math.abs(t.x - sx) < 40 && t.y < sy && sy - t.y < 30);
+        if (lnm) {
+          pg.drawRectangle({ x: lnm.x - 1, y: lnm.y - 3, width: lnm.w + 3, height: lnm.h + 4, color: rgb(1, 1, 1) });
+          pg.drawText(winAnsi(i.contractName), { x: lnm.x, y: lnm.y, size: 10, font: bold, color: ink });
+        }
         const maxW = 190, sh = 34, sw = Math.min(maxW, sh * st.signature.w / st.signature.h);
         pg.drawImage(sigImg, { x: sx + 4, y: sy + 15, width: sw, height: sw * st.signature.h / st.signature.w });
-        const near = re => its.filter(t => re.test(t.s.trim()) && Math.abs(t.x - sx) < 40 && t.y < sy && sy - t.y < 190).sort((m, n) => n.y - m.y)[0];
-        const pn = near(/^Printed Name/i);
-        if (pn) pg.drawText(winAnsi(i.fullName + (i.title ? " / " + i.title : "")), { x: pn.x, y: pn.y + 13, size: 9.5, font, color: ink });
-        const dt = near(/^(Executed\s+)?Date\b/i);
-        if (dt) pg.drawText(dateStr, { x: dt.x, y: dt.y + 13, size: 9.5, font, color: ink });
-        else if (pn) pg.drawText("Date: " + dateStr, { x: pn.x, y: pn.y - 16, size: 9.5, font, color: ink });   // block has no date line
+        // finds a label under the block; if the block breaks across pages, looks at the top of the next page
+        const nextIts = items[p + 1] || [];
+        const nearAt = (re, bx) => {
+          const here = its.filter(t => re.test(t.s.trim()) && Math.abs(t.x - bx) < 40 && t.y < sy && sy - t.y < 190).sort((m, n) => n.y - m.y)[0];
+          if (here) return { t: here, pg };
+          const nx = nextIts.filter(t => re.test(t.s.trim()) && Math.abs(t.x - bx) < 40 && t.y > 520 && t.y < 735).sort((m, n) => n.y - m.y)[0];
+          return nx && pages[p + 1] ? { t: nx, pg: pages[p + 1] } : null;
+        };
+        const pn = nearAt(/^Printed Name/i, sx);
+        if (pn) pn.pg.drawText(winAnsi(i.fullName + (i.title ? " / " + i.title : "")), { x: pn.t.x, y: pn.t.y + 13, size: 9.5, font, color: ink });
+        const dt = nearAt(/^(Executed\s+)?Date\b/i, sx);
+        if (dt) dt.pg.drawText(dateStr, { x: dt.t.x, y: dt.t.y + 13, size: 9.5, font, color: ink });
+        else if (pn) pn.pg.drawText("Date: " + dateStr, { x: pn.t.x, y: pn.t.y - 16, size: 9.5, font, color: ink });   // block has no date line
         // CLIENT side: the CEO's signature is pre-printed; date it the same day the contractor signs
         const cl = its.find(t => /^CLIENT/.test(t.s.trim()) && Math.abs(t.y - sy) < 6 && t.x < sx);
         if (cl) {
-          const cnear = re => its.filter(t => re.test(t.s.trim()) && Math.abs(t.x - cl.x) < 40 && t.y < sy && sy - t.y < 190).sort((m, n) => n.y - m.y)[0];
-          const cdt = cnear(/^(Executed\s+)?Date\b/i);
-          if (cdt) pg.drawText(dateStr, { x: cdt.x, y: cdt.y + 13, size: 9.5, font, color: ink });
-          else { const cpn = cnear(/^Printed Name/i); if (cpn) pg.drawText("Date: " + dateStr, { x: cpn.x, y: cpn.y - 16, size: 9.5, font, color: ink }); }
+          const cdt = nearAt(/^(Executed\s+)?Date\b/i, cl.x);
+          if (cdt) cdt.pg.drawText(dateStr, { x: cdt.t.x, y: cdt.t.y + 13, size: 9.5, font, color: ink });
+          else { const cpn = nearAt(/^Printed Name/i, cl.x); if (cpn) cpn.pg.drawText("Date: " + dateStr, { x: cpn.t.x, y: cpn.t.y - 16, size: 9.5, font, color: ink }); }
         }
         // label the block for the signature record (nearest heading above it)
         const head = its.filter(t => t.y > sy + 40 && t.y < sy + 320 && t.x < 120 && /[A-Za-z]{4}/.test(t.s) && t.s.trim().length < 48 && !/[.,;:]$/.test(t.s.trim()) && !/Signature$/.test(t.s.trim())).sort((m, n) => m.y - n.y)[0];
@@ -762,6 +792,27 @@
       put(/^Primary Contact Name/i, i.fullName);
       put(/^Phone:?$/i, i.phone, true);
       put(/^Email:?$/i, i.email, true);
+    }
+    // 2c) Appendix E "Payment Calendar Table" header: Agreement No., SOW reference, Contract Start Date
+    {
+      const all = items.slice(0, 6).flat().map(t => t.s).join(" ");
+      const agr = (all.match(/Agreement No\.:\s*\[\s*([^\]]+?)\s*\]/) || [])[1] || "";
+      const sowN = (all.match(/Statement of Work Number:\s*\[\s*([^\]]+?)\s*\]/) || [])[1] || "";
+      const docN = (all.match(/Document No\.:\s*\[\s*([^\]]+?)\s*\]/) || [])[1] || "";
+      for (let p = 0; p < items.length; p++) {
+        const its = items[p];
+        if (!its.some(t => /PAYMENT CALENDAR TABLE/i.test(t.s))) continue;
+        const blankRight = L => its.find(t => t.x > L.x + 60 && Math.abs(t.y - L.y) < 4 && /^[_\/\s]+$/.test(t.s));
+        const fill = (labelRe, val, wipe) => {
+          const L = its.find(t => labelRe.test(t.s.trim())); if (!L || !val) return;
+          const b = blankRight(L); if (!b) return;
+          if (wipe) pages[p].drawRectangle({ x: b.x - 1, y: b.y - 3, width: b.w + 2, height: b.h + 4, color: rgb(1, 1, 1) });
+          pages[p].drawText(winAnsi(val), { x: b.x + 2, y: b.y + (wipe ? 0 : 2), size: 10, font: bold, color: ink });
+        };
+        fill(/^Agreement No\.?:?$/i, agr);
+        fill(/^Statement of Work$/i, [sowN, docN && "(" + docN + ")"].filter(Boolean).join(" "));
+        fill(/^Contract Start Date:?$/i, shortDate, true);
+      }
     }
     // 3) Signature record page
     const page = doc.addPage([612, 792]);
