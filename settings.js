@@ -18,8 +18,8 @@ window.TP_SETTINGS = {
      When both are filled in, recruiters need the recruiter password to
      make a link, links look like ?t=<random code>, they expire on the
      server, and the contract PDFs are never public.                    */
-  createLinkUrl: "",
-  openLinkUrl:   "",
+  createLinkUrl: "https://defaulta9ee694286dc4c81908305b5bce088.bb.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/12/workflows/59fef189417d4e7fbe0ff13a1c0e9916/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ip47q7GavBKVFQ0WlUk9ngMUFmC_Vel6dB6AoqBuIng",
+  openLinkUrl:   "https://defaulta9ee694286dc4c81908305b5bce088.bb.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/18/workflows/e91ea5babed34936874841522fe3f185/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=naa_mUL7gMhtku53iKo0nlWdzhTwQKYteLVuLxEh2xY",
 
   /* ---- Web3Forms (fallback only) ------------------------------------
      Paste the Access Key from web3forms.com (sent to the inbox you
